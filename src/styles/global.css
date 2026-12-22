@@ -381,8 +381,8 @@ input {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: 62px;
-  padding: 0.5rem 1.1rem 0.5rem 0.55rem;
+  min-height: 64px;
+  padding: 0.45rem 1rem 0.45rem 0.45rem;
   border: 1px solid var(--line-strong);
   border-radius: 14px;
   background: var(--card);
@@ -396,37 +396,26 @@ input {
   transform: translateY(-2px);
 }
 
-.store-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
+.store-badge img {
+  height: 48px;
+  width: auto;
   flex: none;
-  border-radius: 12px;
-  background: var(--green-900);
-  color: #fff;
 }
 
-.store-ios .store-icon {
-  background: #101C19;
-}
-
-.store-text {
+.store-caption {
   display: grid;
+  gap: 0.1rem;
   line-height: 1.15;
   text-align: start;
 }
 
-.store-text small {
-  color: var(--muted);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.store-caption strong {
+  font-size: 0.95rem;
 }
 
-.store-text strong {
-  font-size: 1rem;
+.store-caption small {
+  color: var(--muted);
+  font-size: 0.75rem;
 }
 
 .install-steps {
