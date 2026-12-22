@@ -1,0 +1,30 @@
+---
+import { NAV_ITEMS, SITE } from '../config';
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+
+function isActive(href: string): boolean {
+  const clean = href.replace(/\/+$/, '') || '/';
+  if (clean === '/') return path === '/';
+  return path === clean || path.startsWith(`${clean}/`);
+}
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label={`${SITE.name} — accueil`}>
+      <img src="/logo.png" alt="" width="44" height="44" />
+      <span>{SITE.name}</span>
+    </a>
+    <nav class="main-nav" aria-label="Navigation principale">
+      {NAV_ITEMS.map((item) => (
+        <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+          {item.label}
+        </a>
+      ))}
+    </nav>
+    <a class="btn btn-live btn-sm header-cta" href="/direct/">
+      <span aria-hidden="true">▶</span> Écouter
+    </a>
+  </div>
+</header>

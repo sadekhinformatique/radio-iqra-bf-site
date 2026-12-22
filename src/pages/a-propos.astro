@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config';
+---
+
+<BaseLayout
+  title="À propos"
+  description="RADIO IQRA BF / RADIO IQRA TV : station islamique du Burkina Faso, éducation religieuse, culture et soutien communautaire."
+  canonicalPath="/a-propos/"
+>
+  <div class="page-head">
+    <div class="container">
+      <h1>À propos</h1>
+      <p>RADIO IQRA BF et RADIO IQRA TV, la radio-télévision islamique du Burkina Faso.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container prose">
+      <h2>Notre mission</h2>
+      <p>
+        RADIO IQRA TV – La Voix du saint Coran. Basée au cœur du Burkina Faso, RADIO IQRA TV est
+        une station islamique dédiée à la diffusion des enseignements authentiques de l’Islam,
+        dans un esprit de paix, de fraternité et d’éducation spirituelle.
+      </p>
+      <p>
+        Fidèle à sa mission, notre radio-télévision tire son nom de l’impératif divin
+        « Iqra » (Lis), qui rappelle l’importance de la connaissance dans l’épanouissement de la
+        foi et de la société.
+      </p>
+
+      <h2>Ce que nous proposons</h2>
+      <ul>
+        <li>
+          <strong>L’éducation religieuse</strong> : tafsir du Coran, hadiths et cours sur les
+          piliers de l’Islam.
+        </li>
+        <li>
+          <strong>Des programmes culturels</strong> : partage de la riche diversité culturelle
+          musulmane du Burkina Faso et d’ailleurs.
+        </li>
+        <li>
+          <strong>Un espace d’inspiration</strong> : conférences, témoignages et discussions
+          autour des valeurs islamiques.
+        </li>
+        <li>
+          <strong>Le soutien communautaire</strong> : informations locales, conseils sociaux et
+          initiatives caritatives.
+        </li>
+      </ul>
+
+      <h2>Nos supports</h2>
+      <p>
+        La radio émet en direct, la télévision est disponible sur YouTube, et l’application
+        d’écoute regroupe le direct, les émissions à la demande, les horaires de prière et la
+        Qibla.
+      </p>
+      <ul>
+        <li>
+          <a href={SITE.youtube.url} target="_blank" rel="noopener">
+            Chaîne YouTube {SITE.youtube.handle}
+          </a>
+        </li>
+        <li>
+          <a href={SITE.stream.publicPage} target="_blank" rel="noopener">
+            Page publique de la radio
+          </a>
+        </li>
+        <li><a href="https://radio-iqra-bf-pwa.fly.dev/">Application d’écoute (PWA)</a></li>
+      </ul>
+
+      <h2>Le site</h2>
+      <p>
+        Ce site présente la radio et la télévision, permet d’écouter le direct et de parcourir les
+        replays publics de la chaîne. Il est statique, sans compte, sans publicité et sans traceur.
+      </p>
+      <p><a href="/contact/">Nous contacter</a></p>
+    </div>
+  </section>
+</BaseLayout>

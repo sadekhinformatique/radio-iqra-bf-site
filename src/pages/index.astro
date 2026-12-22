@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LivePlayer from '../components/LivePlayer.astro';
+import VideoCard from '../components/VideoCard.astro';
+import { SITE } from '../config';
+import { binsgaVideos, categoryCount, popularVideos, videos } from '../lib/videos';
+
+const totalHours = Math.round(videos.reduce((sum, video) => sum + video.duration, 0) / 3600);
+const featured = popularVideos.slice(0, 6);
+const programs = ['Binsga', "Learner's Journal", 'Magal', 'Conférences'] as const;
+
+const radioJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'RadioStation',
+  name: SITE.name,
+  slogan: SITE.tagline,
+  description: SITE.description,
+  url: SITE.url,
+  logo: `${SITE.url}/icons/icon-512.png`,
+  areaServed: 'Burkina Faso',
+  sameAs: [SITE.youtube.url, SITE.stream.publicPage],
+};
+---
+
+<BaseLayout jsonLd={radioJsonLd}>
+  <section class="hero">
+    <div class="container hero-inner">
+      <div>
+        <p class="hero-kicker">Radio islamique · Burkina Faso</p>
+        <h1>
+          RADIO IQRA BF
+          <small>La Voix du saint Coran</small>
+        </h1>
+        <p class="lead">
+          Écoutez la radio en direct, retrouvez les émissions et les replays de RADIO IQRA TV :
+          éducation religieuse, culture musulmane, information locale et soutien communautaire.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-live" href="/direct/">
+            <span aria-hidden="true">▶</span> Écouter le direct
+          </a>
+          <a class="btn btn-gold" href={SITE.youtube.url} target="_blank" rel="noopener">
+            Voir RADIO IQRA TV
+          </a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <img src="/logo.png" alt="Logo de RADIO IQRA BF" width="220" height="220" />
+        <p>
+          Une station islamique dédiée à la diffusion des enseignements authentiques de l’Islam,
+          dans un esprit de paix, de fraternité et d’éducation spirituelle.
+        </p>
+        <div class="hero-stats">
+          <div><strong>{videos.length}</strong><span>replays</span></div>
+          <div><strong>{binsgaVideos.length}</strong><span>BINSGA</span></div>
+          <div><strong>{totalHours} h</strong><span>d’archives</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">En direct</p>
+          <h2>Écoutez la radio</h2>
+          <p>Le flux audio de RADIO IQRA BF, sans compte et sans publicité.</p>
+        </div>
+        <a class="link-arrow" href="/direct/">Ouvrir le direct <span aria-hidden="true">→</span></a>
+      </div>
+      <LivePlayer />
+    </div>
+  </section>
+
+  <section class="section" style="background: color-mix(in srgb, var(--card) 60%, transparent);">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Programmes</p>
+          <h2>Nos émissions</h2>
+          <p>Les grands rendez-vous de RADIO IQRA TV et de la radio.</p>
+        </div>
+        <a class="link-arrow" href="/replays/">Tous les replays <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="program-grid">
+        {programs.map((program) => (
+          <a class="program-card" href={`/replays/?categorie=${encodeURIComponent(program)}`}>
+            <h3>{program === 'Binsga' ? 'BINSGA' : program}</h3>
+            <p>
+              {program === 'Binsga'
+                ? 'Le talk-show de la chaîne : invités, débats et enseignements.'
+                : program === "Learner's Journal"
+                  ? 'Série d’échanges et de réflexions en anglais.'
+                  : program === 'Magal'
+                    ? 'Émissions et directs autour du Magal de Touba.'
+                    : 'Conférences et émissions spéciales de la radio.'}
+            </p>
+            <span class="count">{categoryCount(program)} vidéos</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">À voir</p>
+          <h2>Replays à découvrir</h2>
+          <p>Une sélection des archives les plus consultées de la chaîne.</p>
+        </div>
+        <a class="link-arrow" href="/replays/">Tout le catalogue <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="video-grid">
+        {featured.map((video) => <VideoCard video={video} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">La mission</p>
+          <h2>Éduquer, informer, rassembler</h2>
+        </div>
+      </div>
+      <div class="prose">
+        <p>
+          RADIO IQRA BF tire son nom de l’impératif divin « Iqra » (Lis), qui rappelle
+          l’importance de la connaissance dans l’épanouissement de la foi et de la société.
+        </p>
+        <p>
+          À travers ses émissions, la radio propose l’éducation religieuse (tafsir du Coran,
+          hadiths, cours sur les piliers de l’Islam), des programmes culturels, un espace
+          d’inspiration et un soutien communautaire pour les auditeurs du Burkina Faso et
+          d’ailleurs.
+        </p>
+        <p>
+          <a href="/a-propos/">En savoir plus sur RADIO IQRA BF</a> ·{' '}
+          <a href={SITE.youtube.url} target="_blank" rel="noopener">Suivre la chaîne YouTube</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LivePlayer from '../components/LivePlayer.astro';
+import { SITE } from '../config';
+---
+
+<BaseLayout
+  title="Direct"
+  description="Écoutez RADIO IQRA BF en direct et regardez RADIO IQRA TV en streaming sur YouTube."
+  canonicalPath="/direct/"
+>
+  <div class="page-head">
+    <div class="container">
+      <h1>Le direct</h1>
+      <p>
+        Radio et télévision de RADIO IQRA BF : le flux audio est disponible ici, la TV se regarde
+        sur la chaîne YouTube officielle.
+      </p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" style="display: grid; gap: 1.5rem;">
+      <LivePlayer />
+
+      <div class="program-grid">
+        <a class="program-card" href={SITE.youtube.liveUrl} target="_blank" rel="noopener">
+          <h3>RADIO IQRA TV</h3>
+          <p>Regarder la télévision en direct sur YouTube.</p>
+          <span class="count">Ouvrir le direct TV →</span>
+        </a>
+        <a class="program-card" href={SITE.stream.publicPage} target="_blank" rel="noopener">
+          <h3>Page publique</h3>
+          <p>Le lecteur public de la radio sur la plateforme AzuraCast.</p>
+          <span class="count">Ouvrir la page →</span>
+        </a>
+        <a class="program-card" href="https://radio-iqra-bf-pwa.fly.dev/" rel="noopener">
+          <h3>Application d’écoute</h3>
+          <p>Émissions à la demande, téléchargements, horaires de prière et Qibla.</p>
+          <span class="count">Ouvrir l’application →</span>
+        </a>
+      </div>
+
+      <div class="notice">
+        <strong>À savoir</strong>
+        <p>
+          Le badge « EN DIRECT » du lecteur ci-dessus n’apparaît que lorsque le son est
+          réellement en lecture. En cas de coupure, réessayez : le flux MP3 de la station reprend
+          automatiquement.
+        </p>
+        <p>
+          Les horaires de prière et la direction de la Qibla sont disponibles dans l’application
+          d’écoute, calculés localement sur l’appareil.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

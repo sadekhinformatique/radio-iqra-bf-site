@@ -1,0 +1,45 @@
+---
+import { SITE } from '../config';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/">
+          <img src="/logo.png" alt="" width="44" height="44" />
+          <span>{SITE.name}</span>
+        </a>
+        <p>
+          {SITE.tagline}. Radio islamique du Burkina Faso : enseignements, culture,
+          information locale et soutien communautaire.
+        </p>
+      </div>
+      <div>
+        <h2>Le site</h2>
+        <ul>
+          <li><a href="/direct/">Écouter le direct</a></li>
+          <li><a href="/replays/">Replays RADIO IQRA TV</a></li>
+          <li><a href="/binsga/">BINSGA</a></li>
+          <li><a href="/a-propos/">À propos</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Liens officiels</h2>
+        <ul>
+          <li><a href={SITE.youtube.url} rel="noopener">Chaîne YouTube {SITE.youtube.handle}</a></li>
+          <li><a href={SITE.stream.publicPage} rel="noopener">Page publique de la radio</a></li>
+          <li><a href="https://radio-iqra-bf-pwa.fly.dev/" rel="noopener">Application d’écoute (PWA)</a></li>
+          <li><a href="/confidentialite/">Confidentialité</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {year} RADIO IQRA BF. Tous droits réservés.</span>
+      <span>Site statique, sans traceur ni publicité.</span>
+    </div>
+  </div>
+</footer>

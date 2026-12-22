@@ -1,0 +1,111 @@
+---
+import { SITE } from '../config';
+---
+
+<div
+  class="live-player"
+  data-live-player
+  data-stream={SITE.stream.mp3}
+  data-now-playing={SITE.stream.nowPlaying}
+>
+  <button class="btn btn-gold" type="button" data-live-toggle aria-pressed="false">
+    <span data-live-icon aria-hidden="true">▶</span>
+    <span data-live-label>Écouter le direct</span>
+  </button>
+
+  <div class="live-meta">
+    <span class="badge-live" data-live-badge hidden>EN DIRECT</span>
+    <p class="now" data-now-title>À l’antenne</p>
+    <p class="artist" data-now-artist></p>
+  </div>
+
+  <a class="btn btn-ghost btn-sm" href={SITE.youtube.liveUrl} target="_blank" rel="noopener">
+    IQRA TV
+  </a>
+
+  <p class="live-error" data-live-error hidden role="alert"></p>
+  <p class="live-note">
+    Flux direct de RADIO IQRA BF. Le badge EN DIRECT n’apparaît que lorsque le son est
+    réellement en lecture.
+  </p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-live-player]');
+
+  if (root) {
+    const stream = root.dataset.stream ?? '';
+    const nowPlayingUrl = root.dataset.nowPlaying ?? '';
+    const toggle = root.querySelector<HTMLButtonElement>('[data-live-toggle]');
+    const badge = root.querySelector<HTMLElement>('[data-live-badge]');
+    const icon = root.querySelector<HTMLElement>('[data-live-icon]');
+    const label = root.querySelector<HTMLElement>('[data-live-label]');
+    const title = root.querySelector<HTMLElement>('[data-now-title]');
+    const artist = root.querySelector<HTMLElement>('[data-now-artist]');
+    const errorBox = root.querySelector<HTMLElement>('[data-live-error]');
+    const audio = new Audio(stream);
+    audio.preload = 'none';
+
+    const showError = (message: string): void => {
+      if (!errorBox) return;
+      errorBox.textContent = message;
+      errorBox.hidden = message.length === 0;
+    };
+
+    const renderPlaying = (playing: boolean): void => {
+      if (badge) badge.hidden = !playing;
+      if (icon) icon.textContent = playing ? '❚❚' : '▶';
+      if (label) label.textContent = playing ? 'Mettre en pause' : 'Écouter le direct';
+      toggle?.setAttribute('aria-pressed', String(playing));
+    };
+
+    toggle?.addEventListener('click', () => {
+      if (!audio.paused) {
+        audio.pause();
+        return;
+      }
+      showError('');
+      audio.play().catch(() => {
+        showError(
+          'Lecture impossible pour le moment. Vérifiez votre connexion puis touchez à nouveau.',
+        );
+        renderPlaying(false);
+      });
+    });
+
+    audio.addEventListener('playing', () => renderPlaying(true));
+    audio.addEventListener('pause', () => renderPlaying(false));
+    audio.addEventListener('error', () => {
+      showError('Le flux direct est momentanément indisponible. Réessayez plus tard.');
+      renderPlaying(false);
+    });
+
+    const refreshMetadata = async (): Promise<void> => {
+      if (!nowPlayingUrl || document.hidden) return;
+      try {
+        const response = await fetch(nowPlayingUrl, { headers: { accept: 'application/json' } });
+        if (!response.ok) return;
+        const data: unknown = await response.json();
+        const payload = data as {
+          now_playing?: { song?: { title?: string; artist?: string } };
+          station?: { name?: string };
+        };
+        const song = payload.now_playing?.song;
+        if (title) title.textContent = song?.title?.trim() || 'À l’antenne';
+        if (artist) {
+          artist.textContent = [song?.artist, payload.station?.name]
+            .filter((value): value is string => Boolean(value && value.trim()))
+            .join(' · ');
+        }
+      } catch {
+        // Métadonnées indisponibles : la lecture reste possible.
+      }
+    };
+
+    void refreshMetadata();
+    window.setInterval(() => void refreshMetadata(), 30_000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) void refreshMetadata();
+    });
+  }
+</script>

@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config';
+
+const email = SITE.contact.email;
+const phone = SITE.contact.phone;
+const hasContact = Boolean(email || phone);
+---
+
+<BaseLayout
+  title="Contact"
+  description="Contacter RADIO IQRA BF : coordonnées officielles et liens vers la chaîne YouTube et la page publique de la radio."
+  canonicalPath="/contact/"
+>
+  <div class="page-head">
+    <div class="container">
+      <h1>Contact</h1>
+      <p>Écrire à RADIO IQRA BF ou retrouver la radio sur ses plateformes officielles.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" style="display: grid; gap: 1.5rem; max-width: 760px;">
+      {hasContact ? (
+        <div class="panel">
+          <h2>Coordonnées</h2>
+          <dl class="meta-list">
+            {email && (
+              <div>
+                <dt>E-mail</dt>
+                <dd><a href={`mailto:${email}`}>{email}</a></dd>
+              </div>
+            )}
+            {phone && (
+              <div>
+                <dt>Téléphone</dt>
+                <dd><a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</a></dd>
+              </div>
+            )}
+          </dl>
+        </div>
+      ) : (
+        <div class="notice">
+          <strong>Coordonnées officielles non fournies</strong>
+          <p>
+            L’adresse e-mail et le téléphone officiels de RADIO IQRA BF n’ont pas encore été
+            communiqués. Aucune coordonnée n’est inventée : cette page sera complétée dès leur
+            réception.
+          </p>
+        </div>
+      )}
+
+      <div class="program-grid">
+        <a class="program-card" href={SITE.youtube.url} target="_blank" rel="noopener">
+          <h3>YouTube</h3>
+          <p>Chaîne officielle {SITE.youtube.handle} : directs, conférences et replays.</p>
+          <span class="count">Ouvrir la chaîne →</span>
+        </a>
+        <a class="program-card" href={SITE.stream.publicPage} target="_blank" rel="noopener">
+          <h3>Page publique</h3>
+          <p>Le lecteur public de la radio hébergé par la plateforme de diffusion.</p>
+          <span class="count">Écouter sur AzuraCast →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

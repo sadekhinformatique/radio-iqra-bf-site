@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import VideoCard from '../components/VideoCard.astro';
+import { SITE } from '../config';
+import { binsgaVideos } from '../lib/videos';
+---
+
+<BaseLayout
+  title="BINSGA"
+  description="Les épisodes de BINSGA, le talk-show de RADIO IQRA TV : invités, débats et enseignements islamiques."
+  canonicalPath="/binsga/"
+>
+  <div class="page-head">
+    <div class="container">
+      <h1>BINSGA</h1>
+      <p>
+        Le talk-show de RADIO IQRA TV : invités, débats et enseignements autour de la foi, de la
+        famille et de la vie musulmane. {binsgaVideos.length} épisodes publics sont disponibles.
+      </p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Le programme</p>
+          <h2>Tous les épisodes</h2>
+        </div>
+        <a class="link-arrow" href={SITE.youtube.url} target="_blank" rel="noopener">
+          La chaîne YouTube <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <div class="video-grid">
+        {binsgaVideos.map((video) => <VideoCard video={video} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

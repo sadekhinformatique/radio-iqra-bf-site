@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Confidentialité"
+  description="Traitement des données par le site RADIO IQRA BF : aucun compte, aucun traceur, stockage local du service worker uniquement."
+  canonicalPath="/confidentialite/"
+>
+  <div class="page-head">
+    <div class="container">
+      <h1>Confidentialité</h1>
+      <p>Ce que ce site fait - et ne fait pas - avec vos données.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container prose">
+      <div class="notice">
+        <strong>Politique de confidentialité officielle non fournie</strong>
+        <p>
+          Le document juridique officiel de RADIO IQRA BF n’a pas encore été fourni. Les
+          informations ci-dessous décrivent factuellement le fonctionnement technique de ce site
+          et ne remplacent pas une politique validée par la radio.
+        </p>
+      </div>
+
+      <h2>Données traitées par le site</h2>
+      <p>
+        Le site ne crée aucun compte et n’utilise aucun traceur, cookie publicitaire ni outil de
+        mesure d’audience. Aucun formulaire ne collecte de données personnelles.
+      </p>
+      <p>
+        Le service worker conserve uniquement en cache local les fichiers du site (pages,
+        styles, scripts, polices) pour permettre un lancement hors ligne. Ce cache ne contient
+        aucune donnée personnelle et peut être supprimé en vidant les données du site dans le
+        navigateur.
+      </p>
+
+      <h2>Échanges avec le réseau</h2>
+      <ul>
+        <li>
+          Le flux audio et les métadonnées « à l’antenne » sont chargés depuis le serveur de la
+          station (<code>a10.asurahosting.com</code>).
+        </li>
+        <li>
+          Les pages de replays intègrent des lecteurs YouTube (<code>youtube-nocookie.com</code>)
+          : en lançant une vidéo, vous acceptez les conditions et la politique de YouTube.
+        </li>
+        <li>
+          Les liens externes (chaîne YouTube, page publique de la radio, application d’écoute)
+          ouvrent des services tiers avec leurs propres politiques.
+        </li>
+        <li>
+          L’hébergeur (Fly.io) peut conserver des journaux techniques (adresse IP, date, requête)
+          pour l’exploitation et la sécurité du service.
+        </li>
+      </ul>
+
+      <h2>Polices et ressources</h2>
+      <p>
+        Les polices (Crimson Pro, PT Sans) sont servies par le site lui-même, sans CDN. Le logo est
+        l’asset officiel fourni par la radio.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Aucune adresse de contact officielle n’a été fournie à ce jour. Voir la
+        <a href="/contact/">page Contact</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

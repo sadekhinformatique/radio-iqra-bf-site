@@ -1,0 +1,40 @@
+/**
+ * Identité et services de RADIO IQRA BF pour le site.
+ * Aucune donnée inventée : les valeurs absentes restent `null` et sont masquées.
+ */
+export const SITE_URL = 'https://radio-iqra-bf-site.fly.dev';
+
+export const SITE = {
+  name: 'RADIO IQRA BF',
+  tagline: 'La Voix du saint Coran',
+  title: 'RADIO IQRA BF · La Voix du saint Coran',
+  description:
+    'Écoutez RADIO IQRA BF en direct, retrouvez les replays de RADIO IQRA TV et découvrez les programmes de la radio islamique du Burkina Faso.',
+  url: SITE_URL,
+  youtube: {
+    handle: '@RADIOIQRA-TV',
+    url: 'https://www.youtube.com/@RADIOIQRA-TV',
+    liveUrl: 'https://www.youtube.com/@RADIOIQRA-TV/live',
+    channelId: 'UCJ9nE4p5YlbTsP_fLZvxRLw',
+    rss: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCJ9nE4p5YlbTsP_fLZvxRLw',
+  },
+  stream: {
+    mp3: 'https://a10.asurahosting.com:8170/radio.mp3',
+    nowPlaying: 'https://a10.asurahosting.com/api/nowplaying/524',
+    publicPage: 'https://a10.asurahosting.com/public/radio_iqra_bf',
+  },
+  contact: {
+    email: null as string | null,
+    phone: null as string | null,
+  },
+} as const;
+
+/** Navigation principale du site. */
+export const NAV_ITEMS = [
+  { href: '/', label: 'Accueil' },
+  { href: '/direct/', label: 'Direct' },
+  { href: '/replays/', label: 'Replays' },
+  { href: '/binsga/', label: 'BINSGA' },
+  { href: '/a-propos/', label: 'À propos' },
+  { href: '/contact/', label: 'Contact' },
+] as const;

@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import VideoCard from '../../components/VideoCard.astro';
+import { categoryCount, categories, videos } from '../../lib/videos';
+---
+
+<BaseLayout
+  title="Replays"
+  description="Tous les replays publics de RADIO IQRA TV : BINSGA, conférences, Magal, Learner's Journal et directs."
+  canonicalPath="/replays/"
+>
+  <div class="page-head">
+    <div class="container">
+      <h1>Replays de RADIO IQRA TV</h1>
+      <p>
+        {videos.length} vidéos publiques de la chaîne, classées par programme. Les titres et les
+        durées proviennent directement de YouTube.
+      </p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="toolbar">
+        <label class="visually-hidden" for="replay-search">Rechercher un replay</label>
+        <input
+          class="search-input"
+          id="replay-search"
+          type="search"
+          placeholder="Rechercher un replay (titre, thème…)"
+          autocomplete="off"
+        />
+        <div class="filter-row" role="group" aria-label="Filtrer par programme">
+          <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">
+            Tous ({videos.length})
+          </button>
+          {categories.map((category) => (
+            <button class="filter-btn" type="button" data-filter={category} aria-pressed="false">
+              {category} ({categoryCount(category)})
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <p class="result-count" data-result-count aria-live="polite">
+        {videos.length} replays
+      </p>
+
+      <div class="video-grid" data-video-grid>
+        {videos.map((video) => (
+          <div class="video-cell" data-title={video.title} data-category={video.category}>
+            <VideoCard video={video} />
+          </div>
+        ))}
+      </div>
+
+      <div class="empty-result" data-empty hidden>
+        Aucun replay ne correspond à votre recherche.
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const search = document.querySelector<HTMLInputElement>('#replay-search');
+  const cells = [...document.querySelectorAll<HTMLElement>('.video-cell')];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const count = document.querySelector<HTMLElement>('[data-result-count]');
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+
+  if (search && count && empty) {
+    let category = new URLSearchParams(location.search).get('categorie') ?? 'all';
+    if (!buttons.some((button) => button.dataset.filter === category)) category = 'all';
+
+    const normalize = (value: string): string =>
+      value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+
+    const apply = (): void => {
+      const query = normalize(search.value.trim());
+      let visible = 0;
+      for (const cell of cells) {
+        const matchesCategory = category === 'all' || cell.dataset.category === category;
+        const matchesQuery = query.length === 0 || normalize(cell.dataset.title ?? '').includes(query);
+        const show = matchesCategory && matchesQuery;
+        cell.hidden = !show;
+        if (show) visible += 1;
+      }
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', String(button.dataset.filter === category));
+      }
+      count.textContent = `${visible} replay${visible > 1 ? 's' : ''}`;
+      empty.hidden = visible > 0;
+      const url = new URL(location.href);
+      if (category === 'all') url.searchParams.delete('categorie');
+      else url.searchParams.set('categorie', category);
+      history.replaceState(null, '', url);
+    };
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        category = button.dataset.filter ?? 'all';
+        apply();
+      });
+    }
+    search.addEventListener('input', apply);
+    apply();
+  }
+</script>
