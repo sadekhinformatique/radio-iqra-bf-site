@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { readPublishedAnnouncements } from '../lib/content';
+
+export const prerender = false;
+
+const announcements = await readPublishedAnnouncements();
+
+function formatDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+---
+
+<BaseLayout
+  title="Actualités"
+  description="Annonces et actualités publiées par RADIO IQRA BF."
+  canonicalPath="/actualites/"
+>
+  <div class="page-head">
+    <div class="container">
+      <h1>Actualités</h1>
+      <p>Annonces et informations publiées par l'administration de RADIO IQRA BF.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      {announcements.length === 0 ? (
+        <div class="notice">
+          <strong>Aucune annonce publiée</strong>
+          <p>Les prochaines annonces de la radio apparaîtront ici.</p>
+        </div>
+      ) : (
+        <div class="news-grid">
+          {announcements.map((announcement) => (
+            <article class="panel">
+              <p class="eyebrow">{formatDate(announcement.createdAt)}</p>
+              <h2>{announcement.title}</h2>
+              <p style="white-space: pre-line; color: var(--muted);">{announcement.body}</p>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

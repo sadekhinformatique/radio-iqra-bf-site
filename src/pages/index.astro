@@ -3,11 +3,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import LivePlayer from '../components/LivePlayer.astro';
 import VideoCard from '../components/VideoCard.astro';
 import { SITE } from '../config';
+import { readPublishedAnnouncements } from '../lib/content';
 import { binsgaVideos, categoryCount, popularVideos, videos } from '../lib/videos';
+
+export const prerender = false;
 
 const totalHours = Math.round(videos.reduce((sum, video) => sum + video.duration, 0) / 3600);
 const featured = popularVideos.slice(0, 6);
 const programs = ['Binsga', "Learner's Journal", 'Magal', 'Conférences'] as const;
+const announcements = (await readPublishedAnnouncements()).slice(0, 3);
+
+function formatDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
 
 const radioJsonLd = {
   '@context': 'https://schema.org',
@@ -72,6 +82,33 @@ const radioJsonLd = {
       <LivePlayer />
     </div>
   </section>
+
+  {announcements.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Actualités</p>
+            <h2>Dernières annonces</h2>
+          </div>
+          <a class="link-arrow" href="/actualites/">Toutes les annonces <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="news-grid">
+          {announcements.map((announcement) => (
+            <article class="panel">
+              <p class="eyebrow">{formatDate(announcement.createdAt)}</p>
+              <h2>{announcement.title}</h2>
+              <p style="white-space: pre-line; color: var(--muted);">
+                {announcement.body.length > 240
+                  ? `${announcement.body.slice(0, 240)}…`
+                  : announcement.body}
+              </p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
 
   <section class="section" style="background: color-mix(in srgb, var(--card) 60%, transparent);">
     <div class="container">

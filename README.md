@@ -23,10 +23,30 @@ Site public de RADIO IQRA BF / RADIO IQRA TV, construit avec Astro.
 npm install
 npm run dev          # serveur local (http://localhost:4321)
 npm run check        # vérification TypeScript/Astro
-npm run build        # site statique dans dist/
+npm test             # tests Vitest (auth, contenu)
+npm run build        # build Astro (site statique + serveur admin)
 npm run sync:youtube # met à jour src/data/videos.json
 fly deploy           # déploie sur Fly.io
 ```
+
+## Administration
+
+Panneau : `https://radio-iqra-bf-site.fly.dev/admin/` (connexion par mot de passe unique).
+
+- Gestion des coordonnées affichées sur la page Contact.
+- Gestion des annonces publiées (page Actualités et accueil).
+- Session signée (HMAC), cookie `HttpOnly`/`Secure`/`SameSite=Strict`, jeton CSRF,
+  limitation des tentatives de connexion, en-têtes de sécurité.
+- Le contenu est stocké dans `DATA_DIR` (`/data` sur Fly.io, volume `iqra_data`), jamais dans le dépôt.
+
+Secrets de production (jamais commités) :
+
+```bash
+fly secrets set ADMIN_PASSWORD=<mot de passe> SESSION_SECRET=<secret aléatoire> -a radio-iqra-bf-site
+```
+
+En développement, définir ces variables d'environnement et `DATA_DIR` vers un dossier local
+ignoré par Git. Sans ces secrets, l'administration refuse la connexion (aucune valeur par défaut).
 
 Pour synchroniser depuis un fichier yt-dlp existant :
 

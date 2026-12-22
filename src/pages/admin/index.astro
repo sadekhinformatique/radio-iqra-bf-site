@@ -1,0 +1,53 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { readAnnouncements, readSiteContent } from '../../lib/content';
+import { videos } from '../../lib/videos';
+
+export const prerender = false;
+
+const [content, announcements] = await Promise.all([readSiteContent(), readAnnouncements()]);
+const published = announcements.filter((announcement) => announcement.published).length;
+const contactConfigured = Boolean(content.contact.email || content.contact.phone);
+---
+
+<AdminLayout title="Tableau de bord" active="dashboard">
+  <p class="admin-subtitle">
+    Gérez les informations affichées sur le site. Les modifications sont visibles immédiatement.
+  </p>
+
+  <div class="admin-grid">
+    <section class="card">
+      <h2>Coordonnées</h2>
+      <p>
+        {contactConfigured
+          ? 'Adresse de contact publiée sur la page Contact.'
+          : 'Aucune coordonnée officielle publiée pour le moment.'}
+      </p>
+      <a class="btn btn-sm btn-ghost" href="/admin/contact/">Modifier</a>
+    </section>
+
+    <section class="card">
+      <h2>Annonces</h2>
+      <p>
+        <span class="stat">{published}</span> publiée(s) · {announcements.length} au total
+      </p>
+      <a class="btn btn-sm btn-ghost" href="/admin/annonces/">Gérer</a>
+    </section>
+
+    <section class="card">
+      <h2>Replays YouTube</h2>
+      <p>
+        <span class="stat">{videos.length}</span> vidéos synchronisées dans le catalogue du site.
+      </p>
+      <p class="muted">
+        Mise à jour par <code>npm run sync:youtube</code> puis redéploiement.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Site public</h2>
+      <p>Vérifier le rendu des pages et du lecteur direct.</p>
+      <a class="btn btn-sm btn-ghost" href="/" target="_blank" rel="noopener">Ouvrir le site</a>
+    </section>
+  </div>
+</AdminLayout>

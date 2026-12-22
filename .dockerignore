@@ -1,3 +1,7 @@
-*
-!dist
-!nginx.conf
+node_modules
+dist
+.git
+.gitignore
+data
+.astro
+.vscode

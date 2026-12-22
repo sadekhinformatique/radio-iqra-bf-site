@@ -23,10 +23,6 @@ export const SITE = {
     nowPlaying: 'https://a10.asurahosting.com/api/nowplaying/524',
     publicPage: 'https://a10.asurahosting.com/public/radio_iqra_bf',
   },
-  contact: {
-    email: null as string | null,
-    phone: null as string | null,
-  },
 } as const;
 
 /** Navigation principale du site. */
@@ -35,6 +31,7 @@ export const NAV_ITEMS = [
   { href: '/direct/', label: 'Direct' },
   { href: '/replays/', label: 'Replays' },
   { href: '/binsga/', label: 'BINSGA' },
+  { href: '/actualites/', label: 'Actualités' },
   { href: '/a-propos/', label: 'À propos' },
   { href: '/contact/', label: 'Contact' },
 ] as const;

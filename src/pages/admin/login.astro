@@ -1,0 +1,71 @@
+---
+import '../../styles/admin.css';
+import { SITE } from '../../config';
+import { isAdminConfigured, SESSION_COOKIE, verifySession } from '../../lib/auth';
+
+export const prerender = false;
+
+if (verifySession(Astro.cookies.get(SESSION_COOKIE)?.value)) {
+  return Astro.redirect('/admin/');
+}
+
+const error = Astro.url.searchParams.get('error');
+const configured = isAdminConfigured();
+const messages: Record<string, string> = {
+  '1': 'Mot de passe incorrect.',
+  blocked: 'Trop de tentatives. Réessayez dans quelques minutes.',
+  config: 'Administration non configurée sur ce serveur (secrets manquants).',
+  session: 'Session expirée, reconnectez-vous.',
+};
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Connexion · Administration {SITE.name}</title>
+    <link rel="icon" href="/icons/icon-192.png" type="image/png" />
+  </head>
+  <body>
+    <div class="login-page">
+      <main class="login-card">
+        <img src="/logo.png" alt="" width="72" height="72" />
+        <h1>Administration</h1>
+        <p>{SITE.name} · accès réservé</p>
+
+        {error && messages[error] && (
+          <p class="alert alert-error" role="alert">{messages[error]}</p>
+        )}
+
+        {configured ? (
+          <form class="form" method="post" action="/admin/actions/login/">
+            <div class="field">
+              <label for="password">Mot de passe administrateur</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+                minlength="12"
+                autofocus
+              />
+            </div>
+            <button class="btn" type="submit">Se connecter</button>
+          </form>
+        ) : (
+          <p class="notice-block">
+            Les secrets <code>ADMIN_PASSWORD</code> et <code>SESSION_SECRET</code> ne sont pas
+            configurés. Définissez-les avec <code>fly secrets set</code> avant de vous connecter.
+          </p>
+        )}
+
+        <p style="margin-top: 1.25rem; text-align: center;">
+          <a href="/">← Retour au site</a>
+        </p>
+      </main>
+    </div>
+  </body>
+</html>

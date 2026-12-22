@@ -4,6 +4,11 @@ primary_region = 'fra'
 [build]
   dockerfile = 'Dockerfile'
 
+[env]
+  DATA_DIR = '/data'
+  HOST = '0.0.0.0'
+  PORT = '8080'
+
 [http_service]
   internal_port = 8080
   force_https = true
@@ -12,7 +17,11 @@ primary_region = 'fra'
   min_machines_running = 0
   processes = ['app']
 
+[mounts]
+  source = 'iqra_data'
+  destination = '/data'
+
 [[vm]]
-  memory = '256mb'
+  memory = '512mb'
   cpu_kind = 'shared'
   cpus = 1

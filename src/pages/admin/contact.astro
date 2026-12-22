@@ -1,0 +1,65 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { readSiteContent } from '../../lib/content';
+
+export const prerender = false;
+
+const content = await readSiteContent();
+const csrf = Astro.locals.session?.csrf ?? '';
+const ok = Astro.url.searchParams.get('ok');
+const error = Astro.url.searchParams.get('error');
+---
+
+<AdminLayout title="Coordonnées" active="contact">
+  <p class="admin-subtitle">
+    Ces coordonnées remplacent l'état « non fourni » sur la page Contact du site. Laissez un
+    champ vide pour le masquer.
+  </p>
+
+  {ok && <p class="alert alert-ok" role="status">Coordonnées enregistrées.</p>}
+  {error === 'invalid' && (
+    <p class="alert alert-error" role="alert">
+      Valeurs invalides : vérifiez l'adresse e-mail et le numéro de téléphone.
+    </p>
+  )}
+  {error === 'csrf' && (
+    <p class="alert alert-error" role="alert">Session expirée. Rechargez la page et réessayez.</p>
+  )}
+  {error === 'storage' && (
+    <p class="alert alert-error" role="alert">
+      Enregistrement impossible : stockage du serveur indisponible.
+    </p>
+  )}
+
+  <form class="form" method="post" action="/admin/actions/contact/">
+    <input type="hidden" name="csrf" value={csrf} />
+    <div class="field">
+      <label for="email">E-mail officiel</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        value={content.contact.email ?? ''}
+        placeholder="contact@exemple.org"
+      />
+      <small>Affiché comme lien mailto sur la page Contact.</small>
+    </div>
+    <div class="field">
+      <label for="phone">Téléphone officiel</label>
+      <input
+        id="phone"
+        name="phone"
+        type="tel"
+        autocomplete="tel"
+        value={content.contact.phone ?? ''}
+        placeholder="+226 ..."
+      />
+      <small>Affiché comme lien téléphonique sur la page Contact.</small>
+    </div>
+    <div class="btn-row">
+      <button class="btn" type="submit">Enregistrer</button>
+      <a class="btn btn-ghost" href="/admin/">Annuler</a>
+    </div>
+  </form>
+</AdminLayout>

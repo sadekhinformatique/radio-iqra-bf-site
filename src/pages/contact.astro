@@ -1,9 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../config';
+import { readSiteContent } from '../lib/content';
 
-const email = SITE.contact.email;
-const phone = SITE.contact.phone;
+export const prerender = false;
+
+const content = await readSiteContent();
+const email = content.contact.email;
+const phone = content.contact.phone;
 const hasContact = Boolean(email || phone);
 ---
 
@@ -43,8 +47,8 @@ const hasContact = Boolean(email || phone);
         <div class="notice">
           <strong>Coordonnées officielles non fournies</strong>
           <p>
-            L’adresse e-mail et le téléphone officiels de RADIO IQRA BF n’ont pas encore été
-            communiqués. Aucune coordonnée n’est inventée : cette page sera complétée dès leur
+            L'adresse e-mail et le téléphone officiels de RADIO IQRA BF n'ont pas encore été
+            communiqués. Aucune coordonnée n'est inventée : cette page sera complétée dès leur
             réception.
           </p>
         </div>

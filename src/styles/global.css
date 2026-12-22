@@ -942,6 +942,16 @@ input {
   text-decoration: underline;
 }
 
+.news-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.news-grid .panel h2 {
+  margin-top: 0.2rem;
+}
+
 .notice {
   display: grid;
   gap: 0.35rem;
