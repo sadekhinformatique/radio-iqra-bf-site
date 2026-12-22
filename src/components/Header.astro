@@ -84,6 +84,13 @@ const secondaryActive = NAV_SECONDARY.some((item) => isActive(item.href));
 </header>
 
 <script>
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const onScroll = (): void => {
+    header?.classList.toggle('is-scrolled', window.scrollY > 8);
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
   const nav = document.querySelector<HTMLElement>('[data-nav]');
   const navToggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
   const more = document.querySelector<HTMLElement>('[data-more]');
