@@ -1,5 +1,5 @@
 ---
-import { NAV_ITEMS, SITE } from '../config';
+import { NAV_PRIMARY, NAV_SECONDARY, SITE } from '../config';
 
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
@@ -8,6 +8,8 @@ function isActive(href: string): boolean {
   if (clean === '/') return path === '/';
   return path === clean || path.startsWith(`${clean}/`);
 }
+
+const secondaryActive = NAV_SECONDARY.some((item) => isActive(item.href));
 ---
 
 <header class="site-header">
@@ -16,13 +18,42 @@ function isActive(href: string): boolean {
       <img src="/logo.png" alt="" width="44" height="44" />
       <span>{SITE.name}</span>
     </a>
-    <nav class="main-nav" aria-label="Navigation principale">
-      {NAV_ITEMS.map((item) => (
-        <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
-          {item.label}
-        </a>
-      ))}
+
+    <nav class="main-nav" id="primary-navigation" data-nav aria-label="Navigation principale">
+      <ul class="nav-list">
+        {NAV_PRIMARY.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+        <li class="nav-more" data-more>
+          <button
+            class:list={['nav-more-toggle', secondaryActive && 'is-active']}
+            type="button"
+            aria-expanded="false"
+            aria-controls="nav-more-list"
+            data-more-toggle
+          >
+            Plus
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          <ul class="nav-more-list" id="nav-more-list" data-more-list>
+            {NAV_SECONDARY.map((item) => (
+              <li>
+                <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </li>
+      </ul>
     </nav>
+
     <button class="theme-toggle" type="button" data-theme-toggle aria-label="Changer de thème">
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <circle cx="12" cy="12" r="4" />
@@ -32,13 +63,74 @@ function isActive(href: string): boolean {
         <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
       </svg>
     </button>
+
     <a class="btn btn-live btn-sm header-cta" href="/direct/">
       <span aria-hidden="true">▶</span> Écouter
     </a>
+
+    <button
+      class="nav-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="primary-navigation"
+      data-nav-toggle
+    >
+      <span class="visually-hidden">Ouvrir le menu</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
   </div>
 </header>
 
 <script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  const navToggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const more = document.querySelector<HTMLElement>('[data-more]');
+  const moreToggle = document.querySelector<HTMLButtonElement>('[data-more-toggle]');
+
+  const closeMenus = (): void => {
+    nav?.removeAttribute('data-open');
+    navToggle?.setAttribute('aria-expanded', 'false');
+    const navLabel = navToggle?.querySelector('.visually-hidden');
+    if (navLabel) navLabel.textContent = 'Ouvrir le menu';
+    more?.removeAttribute('data-open');
+    moreToggle?.setAttribute('aria-expanded', 'false');
+  };
+
+  navToggle?.addEventListener('click', () => {
+    const open = nav?.getAttribute('data-open') === 'true';
+    if (open) {
+      closeMenus();
+      return;
+    }
+    nav?.setAttribute('data-open', 'true');
+    navToggle.setAttribute('aria-expanded', 'true');
+    const navLabel = navToggle.querySelector('.visually-hidden');
+    if (navLabel) navLabel.textContent = 'Fermer le menu';
+  });
+
+  moreToggle?.addEventListener('click', () => {
+    const open = more?.getAttribute('data-open') === 'true';
+    more?.setAttribute('data-open', String(!open));
+    moreToggle.setAttribute('aria-expanded', String(!open));
+  });
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as Node;
+    if (
+      nav &&
+      !nav.contains(target) &&
+      !navToggle?.contains(target)
+    ) {
+      closeMenus();
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeMenus();
+  });
+
   const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
   const media = window.matchMedia('(prefers-color-scheme: dark)');
   const currentTheme = (): 'light' | 'dark' =>
@@ -49,7 +141,7 @@ function isActive(href: string): boolean {
         ? 'dark'
         : 'light';
 
-  const updateLabel = (): void => {
+  const updateThemeLabel = (): void => {
     toggle?.setAttribute(
       'aria-label',
       currentTheme() === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre',
@@ -64,8 +156,8 @@ function isActive(href: string): boolean {
     } catch {
       // Stockage indisponible : le thème reste appliqué pour la page.
     }
-    updateLabel();
+    updateThemeLabel();
   });
 
-  updateLabel();
+  updateThemeLabel();
 </script>

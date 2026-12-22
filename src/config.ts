@@ -27,13 +27,16 @@ export const SITE = {
   },
 } as const;
 
-/** Navigation principale du site. */
-export const NAV_ITEMS = [
+/** Navigation principale : 5 entrées + un menu « Plus » pour les pages secondaires. */
+export const NAV_PRIMARY = [
   { href: '/', label: 'Accueil' },
   { href: '/direct/', label: 'Direct' },
   { href: '/priere/', label: 'Prière' },
   { href: '/replays/', label: 'Replays' },
   { href: '/programmes/binsga/', label: 'BINSGA' },
+] as const;
+
+export const NAV_SECONDARY = [
   { href: '/actualites/', label: 'Actualités' },
   { href: '/telecharger/', label: 'Télécharger' },
   { href: '/a-propos/', label: 'À propos' },
