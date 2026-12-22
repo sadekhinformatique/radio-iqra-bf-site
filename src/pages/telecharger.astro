@@ -1,8 +1,15 @@
 ---
+import { existsSync, statSync } from 'node:fs';
+import path from 'node:path';
+
 import BaseLayout from '../layouts/BaseLayout.astro';
 import InstallBadges from '../components/InstallBadges.astro';
 
 const title = 'Télécharger l’application';
+const apkPath = path.join(process.cwd(), 'public', 'telechargements', 'radio-iqra-bf.apk');
+const apkSize = existsSync(apkPath) ? statSync(apkPath).size : null;
+const apkSizeLabel =
+  apkSize === null ? null : `${(apkSize / 1_048_576).toFixed(1).replace('.', ',')} Mo`;
 ---
 
 <BaseLayout
@@ -28,8 +35,9 @@ const title = 'Télécharger l’application';
         <p class="eyebrow">Android</p>
         <h2>Installer l’APK</h2>
         <p style="color: var(--muted);">
-          Le fichier APK est fourni par la radio. Il ne passe pas par Google Play : Android peut
-          afficher un avertissement de sécurité, c’est normal pour une installation directe.
+          Le fichier APK est fourni par la radio{apkSizeLabel ? ` (${apkSizeLabel})` : ''}. Il ne
+          passe pas par Google Play : Android peut afficher un avertissement de sécurité, c’est
+          normal pour une installation directe.
         </p>
         <ol class="install-steps">
           <li>
@@ -47,7 +55,11 @@ const title = 'Télécharger l’application';
           <li>Ouvrez RADIO IQRA BF et autorisez les notifications si vous voulez les alertes.</li>
         </ol>
         <p style="margin: 1rem 0 0;">
-          <a class="btn btn-sm" href="/telechargements/android.apk" download="RADIO-IQRA-BF.apk">
+          <a
+            class="btn btn-sm"
+            href="/telechargements/radio-iqra-bf.apk"
+            download="RADIO-IQRA-BF.apk"
+          >
             Télécharger l’APK Android
           </a>
         </p>
