@@ -32,6 +32,7 @@ export const NAV_ITEMS = [
   { href: '/replays/', label: 'Replays' },
   { href: '/binsga/', label: 'BINSGA' },
   { href: '/actualites/', label: 'Actualités' },
+  { href: '/telecharger/', label: 'Télécharger' },
   { href: '/a-propos/', label: 'À propos' },
   { href: '/contact/', label: 'Contact' },
 ] as const;

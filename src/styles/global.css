@@ -306,6 +306,98 @@ input {
   gap: 0.75rem;
 }
 
+/* ---------- Badges d'installation ---------- */
+
+.store-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.store-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 62px;
+  padding: 0.5rem 1.1rem 0.5rem 0.55rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 150ms ease, border-color 150ms ease;
+}
+
+.store-badge:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.store-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--green-900);
+  color: #fff;
+}
+
+.store-ios .store-icon {
+  background: #101C19;
+}
+
+.store-text {
+  display: grid;
+  line-height: 1.15;
+  text-align: start;
+}
+
+.store-text small {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.store-text strong {
+  font-size: 1rem;
+}
+
+.install-steps {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: etape;
+}
+
+.install-steps li {
+  position: relative;
+  padding-inline-start: 2.4rem;
+  color: var(--muted);
+}
+
+.install-steps li::before {
+  counter-increment: etape;
+  content: counter(etape);
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--green-900);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
 /* ---------- Hero ---------- */
 
 .hero {

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import InstallBadges from '../components/InstallBadges.astro';
 import LivePlayer from '../components/LivePlayer.astro';
 import VideoCard from '../components/VideoCard.astro';
 import { SITE } from '../config';
@@ -80,6 +81,26 @@ const radioJsonLd = {
         <a class="link-arrow" href="/direct/">Ouvrir le direct <span aria-hidden="true">→</span></a>
       </div>
       <LivePlayer />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="panel" style="display: grid; gap: 1.1rem;">
+        <div>
+          <p class="eyebrow">Application</p>
+          <h2 style="margin: 0; font-family: var(--font-display); font-size: 1.7rem;">
+            Emportez la radio avec vous
+          </h2>
+          <p style="margin: 0.35rem 0 0; color: var(--muted);">
+            APK pour Android, PWA pour iPhone. Le site reste utilisable sans installation.
+          </p>
+        </div>
+        <InstallBadges />
+        <p style="margin: 0;">
+          <a class="link-arrow" href="/telecharger/">Instructions d’installation <span aria-hidden="true">→</span></a>
+        </p>
+      </div>
     </div>
   </section>
 

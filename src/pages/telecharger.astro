@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import InstallBadges from '../components/InstallBadges.astro';
+
+const title = 'Télécharger l’application';
+---
+
+<BaseLayout
+  title={title}
+  description="Télécharger l’APK Android de RADIO IQRA BF ou installer la PWA sur iPhone depuis Safari."
+  canonicalPath="/telecharger/"
+>
+  <div class="page-head">
+    <div class="container">
+      <h1>Télécharger l’application</h1>
+      <p>
+        Choisissez votre appareil : APK pour Android, PWA pour iPhone. Le site web reste utilisable
+        partout sans rien installer.
+      </p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" style="display: grid; gap: 1.5rem; max-width: 820px;">
+      <InstallBadges />
+
+      <div class="panel">
+        <p class="eyebrow">Android</p>
+        <h2>Installer l’APK</h2>
+        <p style="color: var(--muted);">
+          Le fichier APK est fourni par la radio. Il ne passe pas par Google Play : Android peut
+          afficher un avertissement de sécurité, c’est normal pour une installation directe.
+        </p>
+        <ol class="install-steps">
+          <li>
+            Touchez « Android (APK) » ci-dessus, puis ouvrez le fichier téléchargé depuis vos
+            téléchargements.
+          </li>
+          <li>
+            Si Android demande d’autoriser l’installation depuis cette source, acceptez pour le
+            navigateur ou le gestionnaire de fichiers.
+          </li>
+          <li>
+            Si Google Play Protect affiche un avertissement, touchez « Plus de détails » puis
+            « Installer quand même ».
+          </li>
+          <li>Ouvrez RADIO IQRA BF et autorisez les notifications si vous voulez les alertes.</li>
+        </ol>
+        <p style="margin: 1rem 0 0;">
+          <a class="btn btn-sm" href="/telechargements/android.apk" download="RADIO-IQRA-BF.apk">
+            Télécharger l’APK Android
+          </a>
+        </p>
+      </div>
+
+      <div class="panel" id="installer-iphone">
+        <p class="eyebrow">iPhone / iPad</p>
+        <h2>Installer la PWA</h2>
+        <p style="color: var(--muted);">
+          Sur iPhone, il n’y a pas d’APK : le site s’installe comme une application depuis
+          <strong>Safari</strong>. Aucun App Store n’est nécessaire.
+        </p>
+        <ol class="install-steps">
+          <li>Ouvrez ce site dans Safari (pas Chrome ni Firefox).</li>
+          <li>Touchez le bouton Partager (le carré avec une flèche vers le haut).</li>
+          <li>Choisissez « Sur l’écran d’accueil ».</li>
+          <li>Touchez « Ajouter » : l’icône RADIO IQRA BF apparaît sur votre écran d’accueil.</li>
+        </ol>
+        <p class="live-note">
+          Sur iOS, la lecture en arrière-plan et les alertes de prière planifiées restent limitées
+          par le système. Les horaires, la Qibla et le direct restent consultables.
+        </p>
+      </div>
+
+      <div class="notice">
+        <strong>Et sur Android sans APK ?</strong>
+        <p>
+          La PWA s’installe aussi dans Chrome : menu ⋮ → « Installer l’application ». Elle se met à
+          jour automatiquement, contrairement à l’APK.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import InstallBadges from '../components/InstallBadges.astro';
 import LivePlayer from '../components/LivePlayer.astro';
 import { SITE } from '../config';
 ---
@@ -53,6 +54,8 @@ import { SITE } from '../config';
           d’écoute, calculés localement sur l’appareil.
         </p>
       </div>
+
+      <InstallBadges />
     </div>
   </section>
 </BaseLayout>
