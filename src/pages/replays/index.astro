@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import VideoCard from '../../components/VideoCard.astro';
-import { categoryCount, categories, videos } from '../../lib/videos';
+import { categoryCount, categories, videos, videosByDate } from '../../lib/videos';
 ---
 
 <BaseLayout
@@ -47,7 +47,7 @@ import { categoryCount, categories, videos } from '../../lib/videos';
       </p>
 
       <div class="video-grid" data-video-grid>
-        {videos.map((video) => (
+        {videosByDate.map((video) => (
           <div class="video-cell" data-title={video.title} data-category={video.category}>
             <VideoCard video={video} />
           </div>
@@ -56,6 +56,10 @@ import { categoryCount, categories, videos } from '../../lib/videos';
 
       <div class="empty-result" data-empty hidden>
         Aucun replay ne correspond à votre recherche.
+      </div>
+
+      <div class="load-more-row">
+        <button class="btn btn-ghost" type="button" data-load-more>Voir plus de replays</button>
       </div>
     </div>
   </section>
@@ -69,6 +73,9 @@ import { categoryCount, categories, videos } from '../../lib/videos';
   const empty = document.querySelector<HTMLElement>('[data-empty]');
 
   if (search && count && empty) {
+    const PAGE_SIZE = 12;
+    let visibleLimit = PAGE_SIZE;
+    const loadMore = document.querySelector<HTMLButtonElement>('[data-load-more]');
     let category = new URLSearchParams(location.search).get('categorie') ?? 'all';
     if (!buttons.some((button) => button.dataset.filter === category)) category = 'all';
 
@@ -78,21 +85,36 @@ import { categoryCount, categories, videos } from '../../lib/videos';
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase();
 
-    const apply = (): void => {
+    const apply = (reset = true): void => {
+      if (reset) visibleLimit = PAGE_SIZE;
       const query = normalize(search.value.trim());
-      let visible = 0;
+      let matching = 0;
+      let shown = 0;
       for (const cell of cells) {
         const matchesCategory = category === 'all' || cell.dataset.category === category;
-        const matchesQuery = query.length === 0 || normalize(cell.dataset.title ?? '').includes(query);
-        const show = matchesCategory && matchesQuery;
-        cell.hidden = !show;
-        if (show) visible += 1;
+        const matchesQuery =
+          query.length === 0 || normalize(cell.dataset.title ?? '').includes(query);
+        if (!matchesCategory || !matchesQuery) {
+          cell.hidden = true;
+          continue;
+        }
+        matching += 1;
+        if (shown < visibleLimit) {
+          cell.hidden = false;
+          shown += 1;
+        } else {
+          cell.hidden = true;
+        }
       }
       for (const button of buttons) {
         button.setAttribute('aria-pressed', String(button.dataset.filter === category));
       }
-      count.textContent = `${visible} replay${visible > 1 ? 's' : ''}`;
-      empty.hidden = visible > 0;
+      count.textContent = `${matching} replay${matching > 1 ? 's' : ''}`;
+      empty.hidden = matching > 0;
+      if (loadMore) {
+        loadMore.hidden = shown >= matching;
+        loadMore.textContent = `Voir plus de replays (${matching - shown})`;
+      }
       const url = new URL(location.href);
       if (category === 'all') url.searchParams.delete('categorie');
       else url.searchParams.set('categorie', category);
@@ -105,7 +127,11 @@ import { categoryCount, categories, videos } from '../../lib/videos';
         apply();
       });
     }
-    search.addEventListener('input', apply);
+    loadMore?.addEventListener('click', () => {
+      visibleLimit += PAGE_SIZE;
+      apply(false);
+    });
+    search.addEventListener('input', () => apply());
     apply();
   }
 </script>

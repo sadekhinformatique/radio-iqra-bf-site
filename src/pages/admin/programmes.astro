@@ -1,0 +1,47 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { DEFAULT_PROGRAMS } from '../../data/programs';
+import { readPrograms } from '../../lib/content';
+import { categories, categoryCount } from '../../lib/videos';
+
+export const prerender = false;
+
+const saved = await readPrograms();
+const csrf = Astro.locals.session?.csrf ?? '';
+const ok = Astro.url.searchParams.get('ok');
+const error = Astro.url.searchParams.get('error');
+---
+
+<AdminLayout title="Programmes" active="programs">
+  <p class="admin-subtitle">
+    Description affichée sur la page publique de chaque programme. Laisser vide pour revenir au
+    texte par défaut.
+  </p>
+
+  {ok && <p class="alert alert-ok" role="status">Programmes enregistrés.</p>}
+  {error === 'csrf' && (
+    <p class="alert alert-error" role="alert">Session expirée. Rechargez la page et réessayez.</p>
+  )}
+  {error === 'storage' && (
+    <p class="alert alert-error" role="alert">
+      Enregistrement impossible : stockage du serveur indisponible.
+    </p>
+  )}
+
+  <form class="form" method="post" action="/admin/actions/programs/" style="max-width: none;">
+    <input type="hidden" name="csrf" value={csrf} />
+    {categories.map((category) => (
+      <div class="field">
+        <label for={`program-${category}`}>
+          {category} · {categoryCount(category)} vidéo(s)
+        </label>
+        <textarea id={`program-${category}`} name={`program:${category}`} maxlength="2000">
+          {saved[category] ?? DEFAULT_PROGRAMS[category] ?? ''}
+        </textarea>
+      </div>
+    ))}
+    <div class="btn-row">
+      <button class="btn" type="submit">Enregistrer</button>
+    </div>
+  </form>
+</AdminLayout>

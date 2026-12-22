@@ -1,0 +1,69 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { readSiteContent } from '../../lib/content';
+
+export const prerender = false;
+
+const content = await readSiteContent();
+const verse = content.dailyVerse;
+const csrf = Astro.locals.session?.csrf ?? '';
+const ok = Astro.url.searchParams.get('ok');
+const error = Astro.url.searchParams.get('error');
+---
+
+<AdminLayout title="Verset du jour" active="verse">
+  <p class="admin-subtitle">
+    Contenu affiché sur l’accueil. Ne publiez que des versets vérifiés, avec leur référence
+    exacte (sourate et numéro de verset) et une traduction validée par la radio.
+  </p>
+
+  {ok && <p class="alert alert-ok" role="status">Verset enregistré.</p>}
+  {error === 'invalid' && (
+    <p class="alert alert-error" role="alert">
+      Remplissez au moins le texte arabe ou la traduction si le verset est activé.
+    </p>
+  )}
+  {error === 'csrf' && (
+    <p class="alert alert-error" role="alert">Session expirée. Rechargez la page et réessayez.</p>
+  )}
+  {error === 'storage' && (
+    <p class="alert alert-error" role="alert">
+      Enregistrement impossible : stockage du serveur indisponible.
+    </p>
+  )}
+
+  <form class="form" method="post" action="/admin/actions/verse/" style="max-width: 760px;">
+    <input type="hidden" name="csrf" value={csrf} />
+
+    <label class="checkbox">
+      <input type="checkbox" name="enabled" checked={verse.enabled} /> Afficher sur l’accueil
+    </label>
+
+    <div class="field">
+      <label for="arabic">Texte arabe</label>
+      <textarea id="arabic" name="arabic" dir="rtl" lang="ar" maxlength="1000">{verse.arabic}</textarea>
+    </div>
+
+    <div class="field">
+      <label for="french">Traduction française</label>
+      <textarea id="french" name="french" maxlength="2000">{verse.french}</textarea>
+    </div>
+
+    <div class="field">
+      <label for="reference">Référence</label>
+      <input
+        id="reference"
+        name="reference"
+        type="text"
+        maxlength="200"
+        value={verse.reference}
+        placeholder="Sourate Al-Baqara, 2:286"
+      />
+      <small>Exacte et vérifiée : elle sera affichée telle quelle.</small>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn" type="submit">Enregistrer</button>
+    </div>
+  </form>
+</AdminLayout>

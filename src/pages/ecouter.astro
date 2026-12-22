@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { displayTitle, fetchOnDemand, resolveMediaUrl } from '../lib/ondemand';
+
+export const prerender = false;
+
+let entries: {
+  trackId: string;
+  src: string;
+  title: string;
+  subtitle: string;
+}[] = [];
+let failed = false;
+
+try {
+  const items = await fetchOnDemand();
+  entries = items
+    .map((item) => {
+      const src = resolveMediaUrl(item.download_url);
+      if (!src) return null;
+      return {
+        trackId: item.track_id,
+        src,
+        title: displayTitle(item.media),
+        subtitle: item.media.artist.trim() || 'RADIO IQRA BF',
+      };
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+} catch {
+  failed = true;
+}
+---
+
+<BaseLayout
+  title="Écouter les émissions"
+  description="Écoutez les émissions de RADIO IQRA BF à la demande, avec un lecteur persistant, ou abonnez-vous au flux podcast."
+  canonicalPath="/ecouter/"
+>
+  <div class="page-head">
+    <div class="container">
+      <h1>Émissions audio</h1>
+      <p>
+        Les émissions disponibles à la demande, lues dans le lecteur persistant du site. Vous
+        pouvez continuer à naviguer pendant l’écoute.
+      </p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" style="display: grid; gap: 1.5rem;">
+      {failed || entries.length === 0 ? (
+        <div class="notice">
+          <strong>Catalogue audio indisponible</strong>
+          <p>
+            Le serveur de la radio ne répond pas pour le moment. Réessayez dans quelques instants
+            ou ouvrez la <a href="/direct/">page du direct</a>.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div class="section-head" style="margin-bottom: 0;">
+            <div>
+              <p class="eyebrow">À la demande</p>
+              <h2>{entries.length} émissions</h2>
+            </div>
+            <a class="link-arrow" href="/podcast.xml">Flux podcast RSS <span aria-hidden="true">→</span></a>
+          </div>
+          <ul class="audio-list">
+            {entries.map((entry) => (
+              <li
+                class="audio-item"
+                data-audio-item
+                data-src={entry.src}
+                data-title={entry.title}
+                data-subtitle={entry.subtitle}
+                data-id={entry.trackId}
+              >
+                <div class="audio-item-text">
+                  <strong>{entry.title}</strong>
+                  <span>{entry.subtitle}</span>
+                </div>
+                <button
+                  class="btn btn-sm btn-ghost"
+                  type="button"
+                  data-audio-play
+                  aria-pressed="false"
+                >
+                  Écouter
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p class="live-note">
+            Durée et date ne sont pas communiquées par l’API de la radio. Le flux podcast
+            `/podcast.xml` permet de s’abonner dans une application de podcasts.
+          </p>
+        </>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import '../scripts/audio-list';
+</script>

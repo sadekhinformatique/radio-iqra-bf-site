@@ -9,13 +9,20 @@ Site public de RADIO IQRA BF / RADIO IQRA TV, construit avec Astro.
 
 ## Contenu
 
-- Accueil, direct audio, replays de la chaîne YouTube, page BINSGA, à propos, contact,
-  confidentialité.
+- Accueil, direct audio, replays de la chaîne YouTube, programmes, actualités, à propos,
+  contact, sources, confidentialité, téléchargement APK / PWA.
+- Prière et Qibla : horaires calculés localement (`adhan`), villes GeoNames, date hégirienne,
+  boussole du navigateur en option.
+- Lecteur audio global persistant (direct + émissions à la demande), flux podcast RSS
+  (`/podcast.xml`) et annonces RSS (`/annonces.xml`).
+- Recherche globale (`/recherche/`) et pagination des replays.
 - Le catalogue des vidéos est généré dans `src/data/videos.json` à partir des données publiques de
-  la chaîne (aucune donnée inventée).
+  la chaîne (aucune donnée inventée) ; les dates de publication sont complétées par
+  `scripts/fetch-video-dates.mjs`.
 - Les vidéos sont intégrées via YouTube (`youtube-nocookie.com`) et jamais réhébergées.
 - Le flux radio utilise `https://a10.asurahosting.com:8170/radio.mp3` et les métadonnées publiques
   d'AzuraCast.
+- Langue de l'interface : français uniquement (la version multilingue reste à faire).
 
 ## Commandes
 
@@ -33,10 +40,12 @@ fly deploy           # déploie sur Fly.io
 
 Panneau : `https://radio-iqra-bf-site.fly.dev/admin/` (connexion par mot de passe unique).
 
-- Gestion des coordonnées affichées sur la page Contact.
-- Gestion des annonces publiées (page Actualités et accueil).
+- Gestion des coordonnées et des liens de communauté (WhatsApp, Telegram, Facebook).
+- Gestion des annonces publiées (page Actualités et accueil), des descriptions de programmes
+  et du verset du jour.
+- Double authentification TOTP, journal d'audit et export JSON des contenus.
 - Session signée (HMAC), cookie `HttpOnly`/`Secure`/`SameSite=Strict`, jeton CSRF,
-  limitation des tentatives de connexion, en-têtes de sécurité.
+  limitation des tentatives de connexion, en-têtes de sécurité (CSP, HSTS, frame-ancestors).
 - Le contenu est stocké dans `DATA_DIR` (`/data` sur Fly.io, volume `iqra_data`), jamais dans le dépôt.
 
 Secrets de production (jamais commités) :

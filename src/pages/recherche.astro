@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { toJsonLd } from '../lib/seo';
+import { videosByDate } from '../lib/videos';
+
+interface SearchEntry {
+  title: string;
+  url: string;
+  description: string;
+}
+
+const pages: SearchEntry[] = [
+  { title: 'Accueil', url: '/', description: 'RADIO IQRA BF, direct et replays' },
+  { title: 'Direct', url: '/direct/', description: 'Écouter la radio en direct' },
+  { title: 'Prière', url: '/priere/', description: 'Horaires de prière et date hégirienne' },
+  { title: 'Qibla', url: '/qibla/', description: 'Direction de la Kaaba et boussole' },
+  { title: 'Replays RADIO IQRA TV', url: '/replays/', description: 'Toutes les vidéos de la chaîne' },
+  { title: 'Émissions audio', url: '/ecouter/', description: 'Émissions à la demande et podcast' },
+  { title: 'Actualités', url: '/actualites/', description: 'Annonces de la radio' },
+  { title: 'Télécharger l’application', url: '/telecharger/', description: 'APK Android et PWA iPhone' },
+  { title: 'À propos', url: '/a-propos/', description: 'Mission de RADIO IQRA BF' },
+  { title: 'Contact', url: '/contact/', description: 'Coordonnées officielles' },
+  { title: 'Sources et corrections', url: '/sources/', description: 'Provenance des contenus' },
+  { title: 'Confidentialité', url: '/confidentialite/', description: 'Données et vie privée' },
+];
+
+const index: SearchEntry[] = [
+  ...pages,
+  ...videosByDate.map((video) => ({
+    title: video.title,
+    url: `/replays/${video.id}/`,
+    description: `${video.category} · ${video.viewsLabel} vues${video.uploadDateLabel ? ` · ${video.uploadDateLabel}` : ''}`,
+  })),
+];
+---
+
+<BaseLayout
+  title="Recherche"
+  description="Rechercher une page, un programme ou un replay de RADIO IQRA BF."
+  canonicalPath="/recherche/"
+  noindex
+>
+  <div class="page-head">
+    <div class="container">
+      <h1>Recherche</h1>
+      <p>Pages du site, programmes et replays de la chaîne.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" style="max-width: 820px;">
+      <div class="field">
+        <label for="global-search">Que cherchez-vous ?</label>
+        <input
+          id="global-search"
+          class="search-input"
+          type="search"
+          placeholder="Prière, BINSGA, Magal, contact…"
+          autocomplete="off"
+          autofocus
+        />
+      </div>
+      <p class="result-count" data-search-count aria-live="polite"></p>
+      <ul class="search-results" data-search-results></ul>
+      <p class="empty-result" data-search-empty hidden>Aucun résultat.</p>
+    </div>
+  </section>
+
+  <script type="application/json" id="search-index" set:html={toJsonLd(index)} />
+</BaseLayout>
+
+<script>
+  interface SearchEntry {
+    title: string;
+    url: string;
+    description: string;
+  }
+
+  const input = document.querySelector<HTMLInputElement>('#global-search');
+  const results = document.querySelector<HTMLUListElement>('[data-search-results]');
+  const count = document.querySelector<HTMLElement>('[data-search-count]');
+  const empty = document.querySelector<HTMLElement>('[data-search-empty]');
+  const data = document.querySelector<HTMLScriptElement>('#search-index');
+
+  const entries: SearchEntry[] = data?.textContent ? (JSON.parse(data.textContent) as SearchEntry[]) : [];
+
+  const normalize = (value: string): string =>
+    value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
+  const render = (): void => {
+    if (!input || !results || !count || !empty) return;
+    const query = normalize(input.value.trim());
+    const matches =
+      query.length === 0
+        ? entries.slice(0, 8)
+        : entries.filter((entry) =>
+            normalize(`${entry.title} ${entry.description}`).includes(query),
+          );
+    const shown = matches.slice(0, 30);
+    results.replaceChildren(
+      ...shown.map((entry) => {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = entry.url;
+        link.className = 'search-result';
+        const title = document.createElement('strong');
+        title.textContent = entry.title;
+        const description = document.createElement('span');
+        description.textContent = entry.description;
+        link.append(title, description);
+        item.append(link);
+        return item;
+      }),
+    );
+    count.textContent =
+      query.length === 0
+        ? 'Suggestions'
+        : `${matches.length} résultat${matches.length > 1 ? 's' : ''}`;
+    empty.hidden = matches.length > 0;
+  };
+
+  input?.addEventListener('input', render);
+  render();
+</script>

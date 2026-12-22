@@ -1,0 +1,214 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Qibla"
+  description="Direction de la Qibla depuis une ville du Burkina Faso, avec boussole du navigateur en option."
+  canonicalPath="/qibla/"
+>
+  <div class="page-head">
+    <div class="container">
+      <h1>Qibla</h1>
+      <p>
+        Direction de la Kaaba depuis votre ville, calculée sur l’appareil. La boussole est
+        facultative : le cap en degrés reste affiché même sans capteur.
+      </p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="prayer-layout">
+        <div class="panel">
+          <div class="field">
+            <label for="qibla-city">Ville</label>
+            <input
+              id="qibla-city"
+              class="search-input"
+              type="search"
+              placeholder="Rechercher une ville du Burkina Faso"
+              autocomplete="off"
+            />
+            <p id="qibla-selected" class="live-note">Aucune ville choisie.</p>
+            <ul id="qibla-results" class="city-results" aria-label="Villes trouvées"></ul>
+          </div>
+
+          <div class="compass-wrap">
+            <div class="compass" id="compass">
+              <span class="compass-cardinal compass-n">N</span>
+              <span class="compass-cardinal compass-e">E</span>
+              <span class="compass-cardinal compass-s">S</span>
+              <span class="compass-cardinal compass-w">O</span>
+              <div class="compass-arrow" id="compass-arrow" aria-hidden="true">
+                <svg viewBox="0 0 100 140" fill="none">
+                  <path d="M50 6 82 120 50 100 18 120Z" fill="currentColor" />
+                  <circle cx="50" cy="96" r="7" fill="var(--surface)" stroke="currentColor" stroke-width="3" />
+                </svg>
+              </div>
+            </div>
+            <p class="qibla-bearing" id="qibla-bearing" aria-live="polite">
+              Choisissez une ville pour calculer la direction.
+            </p>
+            <p class="live-note" id="compass-status">
+              Boussole inactive. Le cap affiché par le navigateur peut être approximatif.
+            </p>
+            <button class="btn btn-sm btn-ghost" type="button" id="compass-enable">
+              Activer la boussole
+            </button>
+          </div>
+        </div>
+
+        <aside class="panel">
+          <p class="eyebrow">Mode degrés</p>
+          <h2>Sans capteur</h2>
+          <p id="qibla-degrees" style="color: var(--muted);">
+            La direction de la Kaaba s’affiche en degrés depuis le nord, sans utiliser la boussole
+            de l’appareil.
+          </p>
+          <ul class="prose" style="padding-inline-start: 1.2rem; margin: 0;">
+            <li>Éloignez le téléphone des objets métalliques et des aimants.</li>
+            <li>Sur iPhone, la boussole du navigateur demande une autorisation.</li>
+            <li>Le cap du navigateur est indicatif ; la direction en degrés ne l’est pas.</li>
+            <li>La précision dépend du capteur de l’appareil.</li>
+          </ul>
+          <p class="live-note">
+            Pour une mesure sérieuse, comparez avec une boussole physique ou une application
+            dédiée.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { isAligned, qiblaBearing } from '../lib/prayer';
+  import { findCity, loadLocationPreferences, saveLocationPreferences, searchCities } from '../lib/location-preferences';
+
+  interface CompassOrientationEvent extends DeviceOrientationEvent {
+    webkitCompassHeading?: number;
+    webkitCompassAccuracy?: number;
+  }
+
+  const preferences = loadLocationPreferences();
+  const cityInput = document.querySelector<HTMLInputElement>('#qibla-city');
+  const cityResults = document.querySelector<HTMLUListElement>('#qibla-results');
+  const selected = document.querySelector<HTMLElement>('#qibla-selected');
+  const bearingText = document.querySelector<HTMLElement>('#qibla-bearing');
+  const degreesText = document.querySelector<HTMLElement>('#qibla-degrees');
+  const statusText = document.querySelector<HTMLElement>('#compass-status');
+  const arrow = document.querySelector<HTMLElement>('#compass-arrow');
+  const enableButton = document.querySelector<HTMLButtonElement>('#compass-enable');
+
+  let heading: number | null = null;
+  let listening = false;
+
+  const bearing = (): number | null => {
+    const city = findCity(preferences.cityId);
+    return city ? qiblaBearing(city) : null;
+  };
+
+  const paint = (): void => {
+    const value = bearing();
+    const city = findCity(preferences.cityId);
+    if (selected) {
+      selected.textContent = city ? `Ville choisie : ${city.name}` : 'Aucune ville choisie.';
+    }
+    if (value === null) {
+      if (bearingText) bearingText.textContent = 'Choisissez une ville pour calculer la direction.';
+      if (degreesText) degreesText.textContent = 'Aucune ville choisie.';
+      if (arrow) arrow.style.transform = 'rotate(0deg)';
+      return;
+    }
+    const rounded = Math.round(value);
+    if (bearingText) {
+      bearingText.textContent =
+        heading === null
+          ? `Qibla : ${rounded}° depuis le nord vrai.`
+          : isAligned(heading, value)
+            ? `Vous êtes aligné sur la Qibla (${rounded}°).`
+            : `Qibla : ${rounded}° · cap actuel ${Math.round(heading)}°. Tournez jusqu’à aligner la flèche.`;
+    }
+    if (degreesText) {
+      degreesText.textContent = `Depuis ${city?.name ?? 'votre position'}, la Kaaba est à ${rounded}° du nord.`;
+    }
+    if (arrow) {
+      const rotation = heading === null ? value : value - heading;
+      arrow.style.transform = `rotate(${rotation}deg)`;
+    }
+  };
+
+  const onOrientation = (event: CompassOrientationEvent): void => {
+    let next: number | null = null;
+    if (typeof event.webkitCompassHeading === 'number' && event.webkitCompassHeading >= 0) {
+      next = event.webkitCompassHeading;
+    } else if (event.absolute && typeof event.alpha === 'number') {
+      next = (360 - event.alpha) % 360;
+    }
+    if (next === null) return;
+    heading = next;
+    const accuracy =
+      typeof event.webkitCompassAccuracy === 'number'
+        ? ` Précision déclarée : ± ${Math.round(event.webkitCompassAccuracy)}°.`
+        : '';
+    if (statusText) statusText.textContent = `Boussole active.${accuracy}`;
+    paint();
+  };
+
+  const listen = (): void => {
+    if (listening) return;
+    listening = true;
+    window.addEventListener('deviceorientationabsolute', onOrientation as EventListener, true);
+    window.addEventListener('deviceorientation', onOrientation as EventListener, true);
+  };
+
+  enableButton?.addEventListener('click', () => {
+    const orientationEvent = window.DeviceOrientationEvent as unknown as {
+      requestPermission?: () => Promise<'granted' | 'denied'>;
+    };
+    const start = (): void => {
+      listen();
+      if (statusText) statusText.textContent = 'En attente des données du capteur…';
+    };
+    if (typeof orientationEvent?.requestPermission === 'function') {
+      orientationEvent
+        .requestPermission()
+        .then((permission) => {
+          if (permission === 'granted') start();
+          else if (statusText) statusText.textContent = 'Autorisation du capteur refusée.';
+        })
+        .catch(() => {
+          if (statusText) statusText.textContent = 'Capteur indisponible sur ce navigateur.';
+        });
+    } else {
+      start();
+    }
+  });
+
+  const renderCityResults = (): void => {
+    if (!cityInput || !cityResults) return;
+    cityResults.replaceChildren(
+      ...searchCities(cityInput.value, 8).map((city) => {
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'city-option';
+        button.textContent = city.name;
+        button.addEventListener('click', () => {
+          preferences.cityId = city.id;
+          saveLocationPreferences(preferences);
+          if (cityInput) cityInput.value = city.name;
+          cityResults.replaceChildren();
+          paint();
+        });
+        item.append(button);
+        return item;
+      }),
+    );
+  };
+
+  cityInput?.addEventListener('input', renderCityResults);
+  cityInput?.addEventListener('focus', renderCityResults);
+  paint();
+</script>

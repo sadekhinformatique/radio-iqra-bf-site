@@ -15,7 +15,7 @@ const PUBLIC_CSP = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://i.ytimg.com",
   "font-src 'self'",
-  'media-src https://a10.asurahosting.com:8170',
+  'media-src https://a10.asurahosting.com https://a10.asurahosting.com:8170',
   'connect-src https://a10.asurahosting.com',
   'frame-src https://www.youtube-nocookie.com https://www.youtube.com',
   "frame-ancestors 'none'",

@@ -1,5 +1,6 @@
 import type { APIContext, APIRoute } from 'astro';
 
+import { appendAudit } from '../../../lib/audit';
 import {
   createSession,
   isAdminConfigured,
@@ -11,6 +12,7 @@ import {
   verifyPassword,
 } from '../../../lib/auth';
 import { seeOther } from '../../../lib/http';
+import { readTotpState, verifyTotp } from '../../../lib/totp';
 
 export const prerender = false;
 
@@ -24,16 +26,31 @@ export const POST: APIRoute = async (context) => {
   if (!isAdminConfigured()) return seeOther('/admin/login/?error=config');
 
   const key = clientKey(context);
-  if (rateLimitStatus(key).blocked) return seeOther('/admin/login/?error=blocked');
+  if (rateLimitStatus(key).blocked) {
+    await appendAudit({ actor: 'admin', action: 'login-blocked', ip: key });
+    return seeOther('/admin/login/?error=blocked');
+  }
 
   const form = await context.request.formData();
   const password = form.get('password');
   if (typeof password !== 'string' || !verifyPassword(password)) {
     recordFailure(key);
+    await appendAudit({ actor: 'admin', action: 'login-failed', ip: key });
     return seeOther('/admin/login/?error=1');
   }
 
+  const totp = await readTotpState();
+  if (totp.totpSecret !== null) {
+    const code = form.get('code');
+    if (typeof code !== 'string' || !verifyTotp(totp.totpSecret, code)) {
+      recordFailure(key);
+      await appendAudit({ actor: 'admin', action: 'login-failed-2fa', ip: key });
+      return seeOther('/admin/login/?error=2fa');
+    }
+  }
+
   resetFailures(key);
+  await appendAudit({ actor: 'admin', action: 'login', ip: key });
   const session = createSession();
   if (!session) return seeOther('/admin/login/?error=config');
 

@@ -2,6 +2,7 @@
 import '../../styles/admin.css';
 import { SITE } from '../../config';
 import { isAdminConfigured, SESSION_COOKIE, verifySession } from '../../lib/auth';
+import { readTotpState } from '../../lib/totp';
 
 export const prerender = false;
 
@@ -11,8 +12,10 @@ if (verifySession(Astro.cookies.get(SESSION_COOKIE)?.value)) {
 
 const error = Astro.url.searchParams.get('error');
 const configured = isAdminConfigured();
+const totpEnabled = (await readTotpState()).totpSecret !== null;
 const messages: Record<string, string> = {
   '1': 'Mot de passe incorrect.',
+  '2fa': 'Code de vérification incorrect.',
   blocked: 'Trop de tentatives. Réessayez dans quelques minutes.',
   config: 'Administration non configurée sur ce serveur (secrets manquants).',
   session: 'Session expirée, reconnectez-vous.',
@@ -53,6 +56,23 @@ const messages: Record<string, string> = {
                 autofocus
               />
             </div>
+            {totpEnabled && (
+              <div class="field">
+                <label for="code">Code de vérification (2FA)</label>
+                <input
+                  id="code"
+                  name="code"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  maxlength="6"
+                  required
+                  placeholder="123456"
+                />
+                <small>Code à 6 chiffres de votre application d’authentification.</small>
+              </div>
+            )}
             <button class="btn" type="submit">Se connecter</button>
           </form>
         ) : (

@@ -1,7 +1,13 @@
 import type { APIRoute } from 'astro';
 
+import { appendAudit } from '../../../lib/audit';
 import { verifyCsrf } from '../../../lib/auth';
-import { ContactSchema, saveContact } from '../../../lib/content';
+import {
+  CommunitySchema,
+  ContactSchema,
+  readSiteContent,
+  saveSiteContent,
+} from '../../../lib/content';
 import { seeOther } from '../../../lib/http';
 
 export const prerender = false;
@@ -12,16 +18,31 @@ export const POST: APIRoute = async (context) => {
     return seeOther('/admin/contact/?error=csrf');
   }
 
-  const email = String(form.get('email') ?? '').trim();
-  const phone = String(form.get('phone') ?? '').trim();
-  const parsed = ContactSchema.safeParse({
-    email: email.length > 0 ? email : null,
-    phone: phone.length > 0 ? phone : null,
+  const value = (name: string): string => String(form.get(name) ?? '').trim();
+  const nullable = (name: string): string | null => {
+    const raw = value(name);
+    return raw.length > 0 ? raw : null;
+  };
+
+  const contact = ContactSchema.safeParse({
+    email: nullable('email'),
+    phone: nullable('phone'),
   });
-  if (!parsed.success) return seeOther('/admin/contact/?error=invalid');
+  const community = CommunitySchema.safeParse({
+    whatsapp: nullable('whatsapp'),
+    telegram: nullable('telegram'),
+    facebook: nullable('facebook'),
+  });
+  if (!contact.success || !community.success) return seeOther('/admin/contact/?error=invalid');
 
   try {
-    await saveContact(parsed.data);
+    const current = await readSiteContent();
+    await saveSiteContent({
+      ...current,
+      contact: contact.data,
+      community: community.data,
+    });
+    await appendAudit({ actor: 'admin', action: 'contact-updated' });
   } catch {
     return seeOther('/admin/contact/?error=storage');
   }

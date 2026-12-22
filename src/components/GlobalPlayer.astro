@@ -1,0 +1,31 @@
+---
+/** Mini-lecteur persistant : une seule instance audio pour tout le site. */
+---
+
+<div
+  class="global-player"
+  data-global-player
+  role="region"
+  aria-label="Lecteur audio"
+  hidden
+>
+  <div class="global-player-info">
+    <span class="badge-live" data-player-live hidden>EN DIRECT</span>
+    <p class="global-player-title" data-player-title></p>
+    <p class="global-player-subtitle" data-player-subtitle></p>
+    <p class="global-player-error" data-player-error role="alert" hidden></p>
+  </div>
+  <div class="global-player-controls">
+    <button type="button" data-player-prev aria-label="Piste précédente" disabled>⏮</button>
+    <button type="button" data-player-toggle aria-label="Lecture">▶</button>
+    <button type="button" data-player-next aria-label="Piste suivante" disabled>⏭</button>
+    <button type="button" data-player-close aria-label="Fermer le lecteur">✕</button>
+  </div>
+  <div class="global-player-progress" data-player-progress hidden>
+    <div data-player-progress-bar></div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/global-player';
+</script>

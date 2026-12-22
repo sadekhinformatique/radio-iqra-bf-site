@@ -57,6 +57,37 @@ const error = Astro.url.searchParams.get('error');
       />
       <small>Affiché comme lien téléphonique sur la page Contact.</small>
     </div>
+    <div class="field">
+      <label for="whatsapp">Canal WhatsApp (URL)</label>
+      <input
+        id="whatsapp"
+        name="whatsapp"
+        type="url"
+        value={content.community.whatsapp ?? ''}
+        placeholder="https://whatsapp.com/channel/…"
+      />
+      <small>Affiché sur la page Contact uniquement si l’URL est fournie.</small>
+    </div>
+    <div class="field">
+      <label for="telegram">Canal Telegram (URL)</label>
+      <input
+        id="telegram"
+        name="telegram"
+        type="url"
+        value={content.community.telegram ?? ''}
+        placeholder="https://t.me/…"
+      />
+    </div>
+    <div class="field">
+      <label for="facebook">Page Facebook (URL)</label>
+      <input
+        id="facebook"
+        name="facebook"
+        type="url"
+        value={content.community.facebook ?? ''}
+        placeholder="https://www.facebook.com/…"
+      />
+    </div>
     <div class="btn-row">
       <button class="btn" type="submit">Enregistrer</button>
       <a class="btn btn-ghost" href="/admin/">Annuler</a>

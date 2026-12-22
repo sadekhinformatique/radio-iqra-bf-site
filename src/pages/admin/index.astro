@@ -1,11 +1,16 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import { readAudit } from '../../lib/audit';
 import { readAnnouncements, readSiteContent } from '../../lib/content';
 import { videos } from '../../lib/videos';
 
 export const prerender = false;
 
-const [content, announcements] = await Promise.all([readSiteContent(), readAnnouncements()]);
+const [content, announcements, audit] = await Promise.all([
+  readSiteContent(),
+  readAnnouncements(),
+  readAudit(8),
+]);
 const published = announcements.filter((announcement) => announcement.published).length;
 const contactConfigured = Boolean(content.contact.email || content.contact.phone);
 ---
@@ -49,5 +54,32 @@ const contactConfigured = Boolean(content.contact.email || content.contact.phone
       <p>Vérifier le rendu des pages et du lecteur direct.</p>
       <a class="btn btn-sm btn-ghost" href="/" target="_blank" rel="noopener">Ouvrir le site</a>
     </section>
+
+    <section class="card">
+      <h2>Sauvegarde</h2>
+      <p>Exporter les coordonnées, annonces et descriptions de programmes.</p>
+      <a class="btn btn-sm btn-ghost" href="/admin/export/">Exporter en JSON</a>
+    </section>
   </div>
+
+  <h2 style="margin-top: 2rem;">Journal d’audit</h2>
+  {audit.length === 0 ? (
+    <p class="muted">Aucune action enregistrée pour le moment.</p>
+  ) : (
+    <table class="table">
+      <thead>
+        <tr><th>Date</th><th>Action</th><th>Détail</th><th>IP</th></tr>
+      </thead>
+      <tbody>
+        {audit.map((entry) => (
+          <tr>
+            <td>{entry.at.replace('T', ' ').slice(0, 19)}</td>
+            <td>{entry.action}</td>
+            <td>{entry.detail ?? '—'}</td>
+            <td>{entry.ip ?? '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )}
 </AdminLayout>

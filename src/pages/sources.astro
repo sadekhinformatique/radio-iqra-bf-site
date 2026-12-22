@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Sources et corrections';
+---
+
+<BaseLayout
+  title={title}
+  description="Sources des contenus de RADIO IQRA BF, droits, corrections et limites éditoriales."
+  canonicalPath="/sources/"
+>
+  <div class="page-head">
+    <div class="container">
+      <h1>Sources et corrections</h1>
+      <p>D’où viennent les contenus publiés et comment signaler une erreur.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container prose">
+      <h2>Nos sources</h2>
+      <ul>
+        <li>
+          <strong>Direct et émissions :</strong> API publique AzuraCast de la station
+          (<code>a10.asurahosting.com</code>).
+        </li>
+        <li>
+          <strong>Vidéos et directs TV :</strong> chaîne YouTube publique
+          <a href="https://www.youtube.com/@RADIOIQRA-TV" rel="noopener">RADIO IQRA TV</a>.
+          Les vidéos sont intégrées depuis YouTube, jamais réhébergées.
+        </li>
+        <li>
+          <strong>Logo :</strong> fichier officiel fourni par la radio.
+        </li>
+        <li>
+          <strong>Villes et géographie :</strong> GeoNames (licence CC BY 4.0) pour les horaires de
+          prière et la Qibla.
+        </li>
+        <li>
+          <strong>Polices et icônes :</strong> Crimson Pro, PT Sans (SIL OFL 1.1),
+          Material Symbols (Apache 2.0).
+        </li>
+      </ul>
+
+      <h2>Contenus religieux</h2>
+      <p>
+        Les enseignements diffusés sont produits par RADIO IQRA BF / RADIO IQRA TV et ses
+        intervenants. Le site ne les réécrit pas et ne délivre pas de fatwa. Pour une question
+        religieuse personnelle, adressez-vous à une personne qualifiée et aux autorités locales
+        compétentes.
+      </p>
+      <p>
+        Les horaires de prière sont calculés localement selon la méthode et l’école choisies par
+        l’utilisateur. Ces paramètres sont provisoires et ne constituent pas une position officielle
+        de la radio.
+      </p>
+
+      <h2>Corrections</h2>
+      <p>
+        Une erreur dans un titre, une date, un horaire ou une annonce ? Signalez-la via la page
+        <a href="/contact/">Contact</a> dès que les coordonnées officielles seront publiées, ou à
+        la radio directement. Les annonces publiées par l’administration peuvent porter une
+        correction publique.
+      </p>
+
+      <h2>Droits</h2>
+      <p>
+        Les vidéos, titres, miniatures et marques YouTube appartiennent à RADIO IQRA TV et à leurs
+        ayants droit. Les contenus du site sont présentés à titre d’information et d’écoute.
+      </p>
+
+      <h2>Données personnelles</h2>
+      <p>
+        Voir la page <a href="/confidentialite/">Confidentialité</a>. Le site ne crée pas de
+        compte pour les visiteurs et n’utilise pas de traceur publicitaire.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

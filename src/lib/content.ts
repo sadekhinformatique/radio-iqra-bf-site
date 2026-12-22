@@ -10,8 +10,28 @@ export const ContactSchema = z.object({
   phone: z.string().min(3).max(40).nullable(),
 });
 
+export const CommunitySchema = z.object({
+  whatsapp: z.url().nullable(),
+  telegram: z.url().nullable(),
+  facebook: z.url().nullable(),
+});
+
+export const DailyVerseSchema = z.object({
+  enabled: z.boolean(),
+  arabic: z.string().max(1000),
+  french: z.string().max(2000),
+  reference: z.string().max(200),
+});
+
 export const SiteContentSchema = z.object({
   contact: ContactSchema,
+  community: CommunitySchema.default({ whatsapp: null, telegram: null, facebook: null }),
+  dailyVerse: DailyVerseSchema.default({
+    enabled: false,
+    arabic: '',
+    french: '',
+    reference: '',
+  }),
 });
 
 export const AnnouncementSchema = z.object({
@@ -25,15 +45,23 @@ export const AnnouncementSchema = z.object({
 export const AnnouncementsSchema = z.array(AnnouncementSchema);
 
 export type Contact = z.infer<typeof ContactSchema>;
+export type Community = z.infer<typeof CommunitySchema>;
+export type DailyVerse = z.infer<typeof DailyVerseSchema>;
 export type SiteContent = z.infer<typeof SiteContentSchema>;
 export type Announcement = z.infer<typeof AnnouncementSchema>;
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   contact: { email: null, phone: null },
+  community: { whatsapp: null, telegram: null, facebook: null },
+  dailyVerse: { enabled: false, arabic: '', french: '', reference: '' },
 };
+
+export const ProgramsSchema = z.record(z.string(), z.string().max(2000));
+export type Programs = z.infer<typeof ProgramsSchema>;
 
 const SITE_FILE = 'site.json';
 const ANNOUNCEMENTS_FILE = 'announcements.json';
+const PROGRAMS_FILE = 'programs.json';
 
 export function getDataDir(): string {
   return process.env.DATA_DIR ?? path.join(process.cwd(), 'data');
@@ -72,9 +100,18 @@ export async function readSiteContent(): Promise<SiteContent> {
   return readValidated(SITE_FILE, SiteContentSchema, DEFAULT_SITE_CONTENT);
 }
 
+export async function saveSiteContent(content: SiteContent): Promise<void> {
+  await writeValidated(SITE_FILE, SiteContentSchema, content);
+}
+
 export async function saveContact(contact: Contact): Promise<void> {
   const current = await readSiteContent();
   await writeValidated(SITE_FILE, SiteContentSchema, { ...current, contact });
+}
+
+export async function saveDailyVerse(dailyVerse: DailyVerse): Promise<void> {
+  const current = await readSiteContent();
+  await writeValidated(SITE_FILE, SiteContentSchema, { ...current, dailyVerse });
 }
 
 export async function readAnnouncements(): Promise<Announcement[]> {
@@ -88,6 +125,14 @@ export async function readPublishedAnnouncements(): Promise<Announcement[]> {
 
 export async function saveAnnouncements(list: Announcement[]): Promise<void> {
   await writeValidated(ANNOUNCEMENTS_FILE, AnnouncementsSchema, list);
+}
+
+export async function readPrograms(): Promise<Programs> {
+  return readValidated(PROGRAMS_FILE, ProgramsSchema, {});
+}
+
+export async function savePrograms(programs: Programs): Promise<void> {
+  await writeValidated(PROGRAMS_FILE, ProgramsSchema, programs);
 }
 
 export function createAnnouncement(input: {

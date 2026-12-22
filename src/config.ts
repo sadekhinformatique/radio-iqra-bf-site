@@ -21,6 +21,8 @@ export const SITE = {
   stream: {
     mp3: 'https://a10.asurahosting.com:8170/radio.mp3',
     nowPlaying: 'https://a10.asurahosting.com/api/nowplaying/524',
+    onDemand: 'https://a10.asurahosting.com/api/station/524/ondemand',
+    apiOrigin: 'https://a10.asurahosting.com',
     publicPage: 'https://a10.asurahosting.com/public/radio_iqra_bf',
   },
 } as const;
@@ -29,8 +31,9 @@ export const SITE = {
 export const NAV_ITEMS = [
   { href: '/', label: 'Accueil' },
   { href: '/direct/', label: 'Direct' },
+  { href: '/priere/', label: 'Prière' },
   { href: '/replays/', label: 'Replays' },
-  { href: '/binsga/', label: 'BINSGA' },
+  { href: '/programmes/binsga/', label: 'BINSGA' },
   { href: '/actualites/', label: 'Actualités' },
   { href: '/telecharger/', label: 'Télécharger' },
   { href: '/a-propos/', label: 'À propos' },

@@ -23,7 +23,6 @@ import { SITE } from '../config';
     IQRA TV
   </a>
 
-  <p class="live-error" data-live-error hidden role="alert"></p>
   <p class="live-note">
     Flux direct de RADIO IQRA BF. Le badge EN DIRECT n’apparaît que lorsque le son est
     réellement en lecture.
@@ -42,42 +41,40 @@ import { SITE } from '../config';
     const label = root.querySelector<HTMLElement>('[data-live-label]');
     const title = root.querySelector<HTMLElement>('[data-now-title]');
     const artist = root.querySelector<HTMLElement>('[data-now-artist]');
-    const errorBox = root.querySelector<HTMLElement>('[data-live-error]');
-    const audio = new Audio(stream);
-    audio.preload = 'none';
 
-    const showError = (message: string): void => {
-      if (!errorBox) return;
-      errorBox.textContent = message;
-      errorBox.hidden = message.length === 0;
-    };
-
-    const renderPlaying = (playing: boolean): void => {
-      if (badge) badge.hidden = !playing;
-      if (icon) icon.textContent = playing ? '❚❚' : '▶';
-      if (label) label.textContent = playing ? 'Mettre en pause' : 'Écouter le direct';
-      toggle?.setAttribute('aria-pressed', String(playing));
+    const renderPlaying = (isCurrent: boolean, playing: boolean): void => {
+      if (badge) badge.hidden = !(isCurrent && playing);
+      if (icon) icon.textContent = isCurrent && playing ? '❚❚' : '▶';
+      if (label) {
+        label.textContent = isCurrent
+          ? playing
+            ? 'Mettre en pause'
+            : 'Reprendre le direct'
+          : 'Écouter le direct';
+      }
+      toggle?.setAttribute('aria-pressed', String(isCurrent && playing));
     };
 
     toggle?.addEventListener('click', () => {
-      if (!audio.paused) {
-        audio.pause();
-        return;
-      }
-      showError('');
-      audio.play().catch(() => {
-        showError(
-          'Lecture impossible pour le moment. Vérifiez votre connexion puis touchez à nouveau.',
-        );
-        renderPlaying(false);
-      });
+      const item = {
+        src: stream,
+        title: 'RADIO IQRA BF',
+        subtitle: title?.textContent ?? 'Direct',
+        mode: 'live' as const,
+      };
+      window.dispatchEvent(
+        new CustomEvent('iqra:play', { detail: { item, queue: [item] } }),
+      );
     });
 
-    audio.addEventListener('playing', () => renderPlaying(true));
-    audio.addEventListener('pause', () => renderPlaying(false));
-    audio.addEventListener('error', () => {
-      showError('Le flux direct est momentanément indisponible. Réessayez plus tard.');
-      renderPlaying(false);
+    window.addEventListener('iqra:player-state', (event) => {
+      const detail = (
+        event as CustomEvent<{
+          playing: boolean;
+          item: { src: string } | null;
+        }>
+      ).detail;
+      renderPlaying(detail?.item?.src === stream, Boolean(detail?.playing));
     });
 
     const refreshMetadata = async (): Promise<void> => {

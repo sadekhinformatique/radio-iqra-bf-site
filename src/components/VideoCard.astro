@@ -27,6 +27,7 @@ const { video } = Astro.props;
       <span class="pill">{video.category}</span>
       {video.live && <span class="pill pill-live">Direct</span>}
       <span>{video.viewsLabel} vues</span>
+      {video.uploadDateLabel && <span>· {video.uploadDateLabel}</span>}
     </div>
   </div>
 </a>

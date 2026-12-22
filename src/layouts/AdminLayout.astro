@@ -4,7 +4,7 @@ import { SITE } from '../config';
 
 interface Props {
   title: string;
-  active?: 'dashboard' | 'contact' | 'announcements';
+  active?: 'dashboard' | 'contact' | 'announcements' | 'programs' | 'verse' | 'security';
 }
 
 const { title, active } = Astro.props;
@@ -13,6 +13,9 @@ const nav = [
   { key: 'dashboard', href: '/admin/', label: 'Tableau de bord' },
   { key: 'contact', href: '/admin/contact/', label: 'Coordonnées' },
   { key: 'announcements', href: '/admin/annonces/', label: 'Annonces' },
+  { key: 'programs', href: '/admin/programmes/', label: 'Programmes' },
+  { key: 'verse', href: '/admin/verset/', label: 'Verset du jour' },
+  { key: 'security', href: '/admin/securite/', label: 'Sécurité' },
 ] as const;
 ---
 

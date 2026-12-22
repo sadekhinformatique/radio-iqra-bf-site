@@ -1,0 +1,209 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  PRAYER_MADHAB_LABELS,
+  PRAYER_MADHAB_NAMES,
+  PRAYER_METHOD_LABELS,
+  PRAYER_METHOD_NAMES,
+} from '../lib/prayer';
+---
+
+<BaseLayout
+  title="Prière"
+  description="Horaires de prière calculés localement pour une ville du Burkina Faso, avec date hégirienne et Qibla."
+  canonicalPath="/priere/"
+>
+  <div class="page-head">
+    <div class="container">
+      <h1>Prière</h1>
+      <p>
+        Horaires du jour calculés sur votre appareil, sans réseau, pour une ville du Burkina Faso.
+        La direction de la Qibla est disponible sur la <a href="/qibla/">page Qibla</a>.
+      </p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="prayer-layout">
+        <div class="panel">
+          <p class="eyebrow">Aujourd’hui</p>
+          <h2>Horaires de prière</h2>
+          <p id="hijri-date" class="live-note"></p>
+
+          <div class="field" style="margin-bottom: 1rem;">
+            <label for="city-search">Ville</label>
+            <input
+              id="city-search"
+              class="search-input"
+              type="search"
+              placeholder="Rechercher une ville du Burkina Faso"
+              autocomplete="off"
+            />
+            <p id="selected-city" class="live-note">Aucune ville choisie.</p>
+            <ul id="city-results" class="city-results" aria-label="Villes trouvées"></ul>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="prayer-method">Méthode de calcul</label>
+              <select id="prayer-method">
+                {PRAYER_METHOD_NAMES.map((method) => (
+                  <option value={method}>{PRAYER_METHOD_LABELS[method]}</option>
+                ))}
+              </select>
+            </div>
+            <div class="field">
+              <label for="prayer-madhab">École (madhab)</label>
+              <select id="prayer-madhab">
+                {PRAYER_MADHAB_NAMES.map((madhab) => (
+                  <option value={madhab}>{PRAYER_MADHAB_LABELS[madhab]}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div class="notice" id="prayer-empty" style="margin-top: 1rem;">
+            <strong>Choisissez une ville</strong>
+            <p>Les horaires s’afficheront dès qu’une ville sera sélectionnée.</p>
+          </div>
+
+          <ul class="prayer-times" id="prayer-times" aria-live="polite"></ul>
+
+          <p class="live-note">
+            Méthode et école par défaut provisoires, à confirmer avec la radio. Ces horaires ne
+            remplacent pas ceux de la mosquée locale.
+          </p>
+        </div>
+
+        <aside class="panel">
+          <p class="eyebrow">Repères</p>
+          <h2>Bon à savoir</h2>
+          <ul class="prose" style="padding-inline-start: 1.2rem; margin: 0;">
+            <li>Le calcul se fait entièrement sur votre appareil.</li>
+            <li>Votre ville et vos préférences restent dans le stockage local du navigateur.</li>
+            <li>La date hégirienne dépend du calendrier du navigateur et peut varier d’un jour.</li>
+            <li>
+              Les paramètres de calcul sont modifiables ; leur valeur par défaut n’est pas une
+              doctrine officielle de la radio.
+            </li>
+          </ul>
+          <p style="margin-top: 1rem;">
+            <a class="btn btn-sm btn-ghost" href="/qibla/">Ouvrir la Qibla</a>
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import {
+    computePrayerTimes,
+    formatClock,
+    hijriDate,
+    nextPrayer,
+    PRAYER_LABELS,
+    PRAYER_NAMES,
+    type PrayerMadhabName,
+    type PrayerMethodName,
+  } from '../lib/prayer';
+  import {
+    findCity,
+    loadLocationPreferences,
+    saveLocationPreferences,
+    searchCities,
+  } from '../lib/location-preferences';
+
+  const preferences = loadLocationPreferences();
+
+  const cityInput = document.querySelector<HTMLInputElement>('#city-search');
+  const cityResults = document.querySelector<HTMLUListElement>('#city-results');
+  const selectedCity = document.querySelector<HTMLElement>('#selected-city');
+  const methodSelect = document.querySelector<HTMLSelectElement>('#prayer-method');
+  const madhabSelect = document.querySelector<HTMLSelectElement>('#prayer-madhab');
+  const timesList = document.querySelector<HTMLUListElement>('#prayer-times');
+  const empty = document.querySelector<HTMLElement>('#prayer-empty');
+  const hijri = document.querySelector<HTMLElement>('#hijri-date');
+
+  if (hijri) hijri.textContent = hijriDate();
+  if (methodSelect) methodSelect.value = preferences.method;
+  if (madhabSelect) madhabSelect.value = preferences.madhab;
+
+  const render = (): void => {
+    const city = findCity(preferences.cityId);
+    if (selectedCity) {
+      selectedCity.textContent = city ? `Ville choisie : ${city.name}` : 'Aucune ville choisie.';
+    }
+    if (!timesList || !empty) return;
+    if (!city) {
+      timesList.replaceChildren();
+      empty.hidden = false;
+      return;
+    }
+    empty.hidden = true;
+    const now = new Date();
+    const times = computePrayerTimes(city, now, {
+      method: preferences.method,
+      madhab: preferences.madhab,
+    });
+    const next = nextPrayer(times, now);
+    timesList.replaceChildren(
+      ...PRAYER_NAMES.map((name) => {
+        const item = document.createElement('li');
+        item.className = name === next?.name ? 'prayer-item is-next' : 'prayer-item';
+        const label = document.createElement('span');
+        label.textContent = PRAYER_LABELS[name];
+        const time = document.createElement('strong');
+        time.textContent = formatClock(times[name]);
+        item.append(label, time);
+        if (name === next?.name) {
+          const badge = document.createElement('span');
+          badge.className = 'pill';
+          badge.textContent = 'Suivante';
+          item.append(badge);
+        }
+        return item;
+      }),
+    );
+  };
+
+  const renderCityResults = (): void => {
+    if (!cityInput || !cityResults) return;
+    const results = searchCities(cityInput.value, 8);
+    cityResults.replaceChildren(
+      ...results.map((city) => {
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'city-option';
+        button.textContent = city.name;
+        button.addEventListener('click', () => {
+          preferences.cityId = city.id;
+          saveLocationPreferences(preferences);
+          if (cityInput) cityInput.value = city.name;
+          cityResults.replaceChildren();
+          render();
+        });
+        item.append(button);
+        return item;
+      }),
+    );
+  };
+
+  cityInput?.addEventListener('input', renderCityResults);
+  cityInput?.addEventListener('focus', renderCityResults);
+  methodSelect?.addEventListener('change', () => {
+    preferences.method = methodSelect.value as PrayerMethodName;
+    saveLocationPreferences(preferences);
+    render();
+  });
+  madhabSelect?.addEventListener('change', () => {
+    preferences.madhab = madhabSelect.value as PrayerMadhabName;
+    saveLocationPreferences(preferences);
+    render();
+  });
+
+  render();
+  window.setInterval(render, 30_000);
+</script>

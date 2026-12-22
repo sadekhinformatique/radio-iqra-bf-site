@@ -364,6 +364,29 @@ a {
   width: 100%;
 }
 
+.totp-qr {
+  display: grid;
+  place-items: center;
+  width: fit-content;
+  margin: 0 auto 0.75rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.totp-qr svg {
+  width: 220px;
+  height: 220px;
+}
+
+.install-steps {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  color: var(--muted);
+}
+
 .notice-block {
   padding: 1rem 1.25rem;
   border: 1px solid var(--line);

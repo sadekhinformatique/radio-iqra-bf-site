@@ -8,7 +8,13 @@ export const prerender = false;
 const content = await readSiteContent();
 const email = content.contact.email;
 const phone = content.contact.phone;
+const community = content.community;
 const hasContact = Boolean(email || phone);
+const communityLinks = [
+  { label: 'WhatsApp', href: community.whatsapp },
+  { label: 'Telegram', href: community.telegram },
+  { label: 'Facebook', href: community.facebook },
+].filter((link): link is { label: string; href: string } => link.href !== null);
 ---
 
 <BaseLayout
@@ -51,6 +57,24 @@ const hasContact = Boolean(email || phone);
             communiqués. Aucune coordonnée n'est inventée : cette page sera complétée dès leur
             réception.
           </p>
+        </div>
+      )}
+
+      {communityLinks.length > 0 && (
+        <div class="panel">
+          <h2>Communauté</h2>
+          <dl class="meta-list">
+            {communityLinks.map((link) => (
+              <div>
+                <dt>{link.label}</dt>
+                <dd>
+                  <a href={link.href} target="_blank" rel="noopener">
+                    Ouvrir le canal
+                  </a>
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       )}
 

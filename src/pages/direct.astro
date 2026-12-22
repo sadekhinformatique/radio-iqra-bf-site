@@ -3,6 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import InstallBadges from '../components/InstallBadges.astro';
 import LivePlayer from '../components/LivePlayer.astro';
 import { SITE } from '../config';
+import { videosByDate } from '../lib/videos';
+
+const latestVideo = videosByDate[0];
 ---
 
 <BaseLayout
@@ -54,6 +57,29 @@ import { SITE } from '../config';
           d’écoute, calculés localement sur l’appareil.
         </p>
       </div>
+
+      {latestVideo && (
+        <div>
+          <div class="section-head" style="margin-bottom: 1rem;">
+            <div>
+              <p class="eyebrow">RADIO IQRA TV</p>
+              <h2>Dernière vidéo publiée</h2>
+            </div>
+            <a class="link-arrow" href={SITE.youtube.liveUrl} target="_blank" rel="noopener">
+              Regarder en direct <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <div class="embed">
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${latestVideo.id}?rel=0`}
+              title={latestVideo.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+              loading="lazy"
+            ></iframe>
+          </div>
+        </div>
+      )}
 
       <InstallBadges />
     </div>

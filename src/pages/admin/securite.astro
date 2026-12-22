@@ -1,0 +1,107 @@
+---
+import QRCode from 'qrcode';
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { generateTotpSecret, readTotpState, totpUri } from '../../lib/totp';
+
+export const prerender = false;
+
+const state = await readTotpState();
+const enabled = state.totpSecret !== null;
+const csrf = Astro.locals.session?.csrf ?? '';
+const ok = Astro.url.searchParams.get('ok');
+const error = Astro.url.searchParams.get('error');
+
+const secret = enabled ? null : generateTotpSecret();
+const qrSvg = secret ? await QRCode.toString(totpUri(secret), { type: 'svg', margin: 1, width: 220 }) : null;
+---
+
+<AdminLayout title="Sécurité" active="security">
+  <p class="admin-subtitle">
+    Double authentification (TOTP) : en plus du mot de passe, un code temporaire de votre
+    application d’authentification sera demandé à chaque connexion.
+  </p>
+
+  {ok === 'enabled' && <p class="alert alert-ok" role="status">Double authentification activée.</p>}
+  {ok === 'disabled' && (
+    <p class="alert alert-ok" role="status">Double authentification désactivée.</p>
+  )}
+  {error === 'code' && (
+    <p class="alert alert-error" role="alert">
+      Code invalide ou expiré. Vérifiez l’heure de votre téléphone et réessayez.
+    </p>
+  )}
+  {error === 'csrf' && (
+    <p class="alert alert-error" role="alert">Session expirée. Rechargez la page et réessayez.</p>
+  )}
+  {error === 'storage' && (
+    <p class="alert alert-error" role="alert">
+      Enregistrement impossible : stockage du serveur indisponible.
+    </p>
+  )}
+
+  {enabled ? (
+    <section class="card" style="max-width: 640px;">
+      <h2>2FA activée</h2>
+      <p>Un code de vérification est demandé à chaque connexion.</p>
+      <form class="form" method="post" action="/admin/actions/totp/">
+        <input type="hidden" name="csrf" value={csrf} />
+        <input type="hidden" name="intent" value="disable" />
+        <div class="field">
+          <label for="disable-code">Code actuel de l’application d’authentification</label>
+          <input
+            id="disable-code"
+            name="code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            required
+          />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-danger" type="submit">Désactiver la 2FA</button>
+        </div>
+      </form>
+      <p class="muted" style="margin-top: 1rem;">
+        En cas de perte de l’application d’authentification, supprimez
+        <code>/data/auth.json</code> depuis <code>fly ssh console</code>.
+      </p>
+    </section>
+  ) : (
+    <section class="card" style="max-width: 640px;">
+      <h2>Activer la 2FA</h2>
+      <ol class="install-steps" style="margin-bottom: 1rem;">
+        <li>Ouvrez votre application d’authentification (Google Authenticator, Aegis, 1Password…).</li>
+        <li>Scannez ce QR code ou saisissez la clé manuellement.</li>
+        <li>Entrez le code à 6 chiffres affiché pour confirmer.</li>
+      </ol>
+      {qrSvg && <div class="totp-qr" set:html={qrSvg} />}
+      <p class="muted">
+        Clé manuelle : <code>{secret}</code>
+      </p>
+      <form class="form" method="post" action="/admin/actions/totp/">
+        <input type="hidden" name="csrf" value={csrf} />
+        <input type="hidden" name="intent" value="enable" />
+        <input type="hidden" name="secret" value={secret} />
+        <div class="field">
+          <label for="enable-code">Code à 6 chiffres</label>
+          <input
+            id="enable-code"
+            name="code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            required
+          />
+        </div>
+        <div class="btn-row">
+          <button class="btn" type="submit">Activer la 2FA</button>
+        </div>
+      </form>
+    </section>
+  )}
+</AdminLayout>

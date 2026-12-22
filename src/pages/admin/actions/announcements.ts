@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 
+import { appendAudit } from '../../../lib/audit';
 import { verifyCsrf } from '../../../lib/auth';
 import {
   AnnouncementSchema,
@@ -31,6 +32,7 @@ export const POST: APIRoute = async (context) => {
       const parsed = AnnouncementSchema.safeParse(announcement);
       if (!parsed.success) return seeOther('/admin/annonces/?error=invalid');
       await saveAnnouncements([parsed.data, ...announcements]);
+      await appendAudit({ actor: 'admin', action: 'announcement-created', detail: parsed.data.id });
       return seeOther('/admin/annonces/?ok=created');
     }
 
@@ -44,12 +46,14 @@ export const POST: APIRoute = async (context) => {
           announcement.id === id ? parsed.data : announcement,
         ),
       );
+      await appendAudit({ actor: 'admin', action: 'announcement-updated', detail: id });
       return seeOther('/admin/annonces/?ok=updated');
     }
 
     if (intent === 'delete') {
       if (form.get('confirm') !== 'on') return seeOther('/admin/annonces/?error=invalid');
       await saveAnnouncements(announcements.filter((announcement) => announcement.id !== id));
+      await appendAudit({ actor: 'admin', action: 'announcement-deleted', detail: id });
       return seeOther('/admin/annonces/?ok=deleted');
     }
   } catch {

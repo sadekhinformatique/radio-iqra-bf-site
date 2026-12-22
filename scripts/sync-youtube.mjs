@@ -81,6 +81,17 @@ const channel = JSON.parse(raw);
 const collected = [];
 collectVideos(channel, collected, new Set());
 
+// Conserve les dates déjà récupérées par scripts/fetch-video-dates.mjs.
+const previous = new Map();
+try {
+  const existing = JSON.parse(readFileSync(output, 'utf8'));
+  if (Array.isArray(existing)) {
+    for (const item of existing) previous.set(item.id, item);
+  }
+} catch {
+  // Premier passage : aucun catalogue existant.
+}
+
 if (collected.length === 0) {
   throw new Error('Aucune vidéo trouvée dans la réponse YouTube.');
 }
@@ -101,6 +112,8 @@ const videos = collected.map((video) => {
     viewsLabel: numberFormat.format(views),
     thumbnail: `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`,
     url: `https://www.youtube.com/watch?v=${video.id}`,
+    uploadDate: previous.get(video.id)?.uploadDate ?? null,
+    uploadDateLabel: previous.get(video.id)?.uploadDateLabel ?? null,
   };
 });
 

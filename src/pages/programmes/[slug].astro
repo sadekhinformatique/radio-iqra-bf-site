@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import VideoCard from '../../components/VideoCard.astro';
+import { DEFAULT_PROGRAMS } from '../../data/programs';
+import { readPrograms } from '../../lib/content';
+import { categoryToSlug, slugToCategory, videosForCategory } from '../../lib/videos';
+
+export const prerender = false;
+
+const slug = Astro.params.slug ?? '';
+const category = slugToCategory(slug);
+if (!category) return Astro.redirect('/replays/');
+
+const saved = await readPrograms();
+const description = saved[category] ?? DEFAULT_PROGRAMS[category] ?? '';
+const videos = videosForCategory(category);
+---
+
+<BaseLayout
+  title={category}
+  description={description || `Replays du programme ${category} de RADIO IQRA TV.`}
+  canonicalPath={`/programmes/${categoryToSlug(category)}/`}
+>
+  <div class="page-head">
+    <div class="container">
+      <ol class="crumbs">
+        <li><a href="/">Accueil</a></li>
+        <li><a href="/replays/">Replays</a></li>
+        <li aria-current="page">{category}</li>
+      </ol>
+      <h1>{category}</h1>
+      <p>{description}</p>
+      <p class="live-note">{videos.length} vidéo(s) publique(s) dans ce programme.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="video-grid">
+        {videos.map((video) => <VideoCard video={video} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

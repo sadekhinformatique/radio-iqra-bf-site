@@ -26,6 +26,20 @@ const breadcrumb = {
     { '@type': 'ListItem', position: 3, name: video.title },
   ],
 };
+
+const videoJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: video.title,
+  description: `${video.title} - replay de RADIO IQRA TV, programme ${video.category}.`,
+  thumbnailUrl: [video.thumbnail],
+  uploadDate: video.uploadDate ? `${video.uploadDate}T00:00:00+00:00` : undefined,
+  embedUrl: `https://www.youtube-nocookie.com/embed/${video.id}`,
+  url: video.url,
+  publisher: { '@type': 'Organization', name: 'RADIO IQRA TV', url: SITE.youtube.url },
+};
+
+const jsonLd = video.uploadDate ? [breadcrumb, videoJsonLd] : breadcrumb;
 ---
 
 <BaseLayout
@@ -34,7 +48,7 @@ const breadcrumb = {
   canonicalPath={`/replays/${video.id}/`}
   ogType="video.other"
   ogImage={video.thumbnail}
-  jsonLd={breadcrumb}
+  jsonLd={jsonLd}
 >
   <div class="page-head">
     <div class="container">
@@ -70,6 +84,9 @@ const breadcrumb = {
           <h2>À propos de ce replay</h2>
           <dl class="meta-list">
             <div><dt>Programme</dt><dd>{video.category}</dd></div>
+            {video.uploadDateLabel && (
+              <div><dt>Publié le</dt><dd>{video.uploadDateLabel}</dd></div>
+            )}
             <div><dt>Durée</dt><dd>{video.durationLabel || 'Non communiquée'}</dd></div>
             <div><dt>Vues</dt><dd>{video.viewsLabel}</dd></div>
             <div><dt>Format</dt><dd>{video.live ? 'Direct passé' : 'Vidéo'}</dd></div>
@@ -80,7 +97,17 @@ const breadcrumb = {
               Ouvrir sur YouTube
             </a>
             <a class="btn btn-ghost btn-sm" href="/replays/">Tous les replays</a>
+            <button
+              class="btn btn-ghost btn-sm"
+              type="button"
+              data-share
+              data-title={video.title}
+              data-url={`${SITE.url}/replays/${video.id}/`}
+            >
+              Partager
+            </button>
           </div>
+          <p class="live-note" data-share-status hidden></p>
         </aside>
       </div>
     </div>
@@ -105,3 +132,26 @@ const breadcrumb = {
     </section>
   )}
 </BaseLayout>
+
+<script>
+  const shareButton = document.querySelector<HTMLButtonElement>('[data-share]');
+  const shareStatus = document.querySelector<HTMLElement>('[data-share-status]');
+
+  shareButton?.addEventListener('click', async () => {
+    const url = shareButton.dataset.url ?? window.location.href;
+    const title = shareButton.dataset.title ?? document.title;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      if (shareStatus) {
+        shareStatus.hidden = false;
+        shareStatus.textContent = 'Lien copié dans le presse-papiers.';
+      }
+    } catch {
+      // Partage annulé par l'utilisateur : aucune erreur à afficher.
+    }
+  });
+</script>

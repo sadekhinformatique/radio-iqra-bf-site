@@ -4,8 +4,14 @@ import InstallBadges from '../components/InstallBadges.astro';
 import LivePlayer from '../components/LivePlayer.astro';
 import VideoCard from '../components/VideoCard.astro';
 import { SITE } from '../config';
-import { readPublishedAnnouncements } from '../lib/content';
-import { binsgaVideos, categoryCount, popularVideos, videos } from '../lib/videos';
+import { readPublishedAnnouncements, readSiteContent } from '../lib/content';
+import {
+  binsgaVideos,
+  categoryCount,
+  categoryToSlug,
+  popularVideos,
+  videos,
+} from '../lib/videos';
 
 export const prerender = false;
 
@@ -13,6 +19,8 @@ const totalHours = Math.round(videos.reduce((sum, video) => sum + video.duration
 const featured = popularVideos.slice(0, 6);
 const programs = ['Binsga', "Learner's Journal", 'Magal', 'Conférences'] as const;
 const announcements = (await readPublishedAnnouncements()).slice(0, 3);
+const verse = (await readSiteContent()).dailyVerse;
+const showVerse = verse.enabled && (verse.arabic.length > 0 || verse.french.length > 0);
 
 function formatDate(value: string): string {
   const date = new Date(value);
@@ -69,6 +77,21 @@ const radioJsonLd = {
       </div>
     </div>
   </section>
+
+  {showVerse && (
+    <section class="section" style="padding-bottom: 0;">
+      <div class="container">
+        <article class="verse-card">
+          <p class="eyebrow" style="margin: 0;">Verset du jour</p>
+          {verse.arabic && (
+            <p class="verse-arabic" lang="ar" dir="rtl">{verse.arabic}</p>
+          )}
+          {verse.french && <p class="verse-french">{verse.french}</p>}
+          {verse.reference && <p class="verse-reference">{verse.reference}</p>}
+        </article>
+      </div>
+    </section>
+  )}
 
   <section class="section">
     <div class="container">
@@ -143,7 +166,7 @@ const radioJsonLd = {
       </div>
       <div class="program-grid">
         {programs.map((program) => (
-          <a class="program-card" href={`/replays/?categorie=${encodeURIComponent(program)}`}>
+          <a class="program-card" href={`/programmes/${categoryToSlug(program)}/`}>
             <h3>{program === 'Binsga' ? 'BINSGA' : program}</h3>
             <p>
               {program === 'Binsga'
