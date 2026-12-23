@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const readerUrl =
+  'https://www.le-coran.com/?iframe=1&nopub=1&logo=&couleur=C9A44C&afficher_arabe=1&afficher_francais=1&afficher_phonetique=0';
+---
+
+<BaseLayout
+  title="Lire le Coran"
+  description="Lecture du Coran en arabe avec traduction française, intégrée depuis Le-Coran.com."
+  canonicalPath="/coran/"
+>
+  <div class="page-head">
+    <div class="container">
+      <h1>Lire le Coran</h1>
+      <p>
+        Texte arabe et traduction française, avec lecture audio, fournis par le lecteur
+        intégrable de <a href="https://www.le-coran.com/" target="_blank" rel="noopener">Le-Coran.com</a>.
+      </p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" style="display: grid; gap: 1.25rem;">
+      <div class="notice">
+        <strong>Lecteur externe</strong>
+        <p>
+          Le contenu ci-dessous provient de Le-Coran.com. Sa traduction, ses enregistrements audio
+          et ses éventuelles conditions d'utilisation relèvent de ce site, pas de RADIO IQRA BF.
+        </p>
+      </div>
+
+      <iframe
+        class="quran-frame"
+        title="Lecteur du Coran en arabe et français - Le-Coran.com"
+        src={readerUrl}
+        width="100%"
+        height="800"
+        loading="lazy"
+        allow="encrypted-media"
+        sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts allow-top-navigation"
+      ></iframe>
+
+      <p class="live-note">
+        Pour d'autres options (phonétique, anglais, sourate précise), ouvrez
+        <a href="https://www.le-coran.com/" target="_blank" rel="noopener">Le-Coran.com</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
