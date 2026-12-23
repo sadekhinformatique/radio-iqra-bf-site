@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_PROGRAMS } from '../data/programs';
+import { readPrograms } from '../lib/content';
+import { categories, categoryCount, categoryToSlug } from '../lib/videos';
+
+export const prerender = false;
+
+const saved = await readPrograms();
+const description = (category: string): string =>
+  saved[category] ?? DEFAULT_PROGRAMS[category] ?? '';
+---
+
+<BaseLayout
+  title="Émissions"
+  description="Toutes les émissions de RADIO IQRA BF et RADIO IQRA TV : BINSGA, conférences, Magal, Learner's Journal, directs et émissions audio à la demande."
+  canonicalPath="/emissions/"
+>
+  <div class="page-head">
+    <div class="container">
+      <h1>Émissions</h1>
+      <p>
+        Tous les programmes de la radio et de la télévision au même endroit : BINSGA, conférences,
+        Magal, Learner’s Journal, directs et émissions audio à la demande.
+      </p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Programmes</p>
+          <h2>Nos émissions</h2>
+          <p>Chaque programme regroupe ses replays. Les nouvelles vidéos apparaissent après synchronisation.</p>
+        </div>
+      </div>
+
+      <div class="program-grid">
+        {categories.map((category) => (
+          <a class="program-card" href={`/programmes/${categoryToSlug(category)}/`}>
+            <h3>{category === 'Binsga' ? 'BINSGA' : category}</h3>
+            <p>{description(category)}</p>
+            <span class="count">{categoryCount(category)} vidéos →</span>
+          </a>
+        ))}
+      </div>
+
+      <div class="program-grid" style="margin-top: 1.5rem;">
+        <a class="program-card" href="/ecouter/">
+          <h3>Émissions audio</h3>
+          <p>Les émissions disponibles à la demande, avec le lecteur persistant et le flux podcast.</p>
+          <span class="count">Écouter →</span>
+        </a>
+        <a class="program-card" href="/replays/">
+          <h3>Replays</h3>
+          <p>Le catalogue complet des vidéos publiques de RADIO IQRA TV, avec recherche et filtres.</p>
+          <span class="count">Voir les replays →</span>
+        </a>
+        <a class="program-card" href="/apprendre/">
+          <h3>Apprentissage</h3>
+          <p>Lire et mémoriser le Coran verset par verset, avec audio, quiz et progression.</p>
+          <span class="count">Apprendre →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

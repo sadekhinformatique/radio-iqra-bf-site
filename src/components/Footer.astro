@@ -7,7 +7,7 @@ const year = new Date().getFullYear();
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
-      <div>
+      <div class="footer-brand">
         <a class="brand" href="/">
           <img src="/logo.png" alt="" width="44" height="44" />
           <span>{SITE.name}</span>
@@ -16,31 +16,42 @@ const year = new Date().getFullYear();
           {SITE.tagline}. Radio islamique du Burkina Faso : enseignements, culture,
           information locale et soutien communautaire.
         </p>
+        <a class="btn btn-gold btn-sm footer-download" href="/telecharger/">
+          Télécharger l’application
+        </a>
       </div>
+
       <div>
-        <h2>Le site</h2>
+        <h2>Écouter</h2>
         <ul>
-          <li><a href="/direct/">Écouter le direct</a></li>
-          <li><a href="/priere/">Horaires de prière</a></li>
-          <li><a href="/qibla/">Qibla</a></li>
-          <li><a href="/replays/">Replays RADIO IQRA TV</a></li>
+          <li><a href="/direct/">Direct</a></li>
+          <li><a href="/emissions/">Émissions</a></li>
+          <li><a href="/replays/">Replay</a></li>
           <li><a href="/ecouter/">Émissions audio</a></li>
           <li><a href="/podcast.xml">Podcast RSS</a></li>
-          <li><a href="/annonces.xml">Annonces RSS</a></li>
-          <li><a href="/programmes/binsga/">BINSGA</a></li>
-          <li><a href="/actualites/">Actualités</a></li>
-          <li><a href="/recherche/">Recherche</a></li>
-          <li><a href="/telecharger/">Télécharger l’application</a></li>
-          <li><a href="/a-propos/">À propos</a></li>
-          <li><a href="/contact/">Contact</a></li>
+          <li><a href="/priere/">Prière</a></li>
+          <li><a href="/qibla/">Qibla</a></li>
         </ul>
       </div>
+
       <div>
-        <h2>Liens officiels</h2>
+        <h2>Découvrir</h2>
         <ul>
+          <li><a href="/apprendre/">Apprentissage</a></li>
+          <li><a href="/actualites/">Actualités</a></li>
+          <li><a href="/recherche/">Recherche</a></li>
+          <li><a href="/annonces.xml">Annonces RSS</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>La radio</h2>
+        <ul>
+          <li><a href="/a-propos/">À propos</a></li>
+          <li><a href="/contact/">Contact</a></li>
           <li><a href={SITE.youtube.url} rel="noopener">Chaîne YouTube {SITE.youtube.handle}</a></li>
           <li><a href={SITE.stream.publicPage} rel="noopener">Page publique de la radio</a></li>
-          <li><a href="https://radio-iqra-bf-pwa.fly.dev/" rel="noopener">Application d’écoute (PWA)</a></li>
+          <li><a href="https://radio-iqra-tv-live-ccorriger.vercel.app/" rel="noopener">Application (PWA)</a></li>
           <li><a href="/sources/">Sources et corrections</a></li>
           <li><a href="/confidentialite/">Confidentialité</a></li>
         </ul>

@@ -31,14 +31,14 @@ export const SITE = {
 export const NAV_PRIMARY = [
   { href: '/', label: 'Accueil' },
   { href: '/direct/', label: 'Direct' },
+  { href: '/emissions/', label: 'Émissions' },
+  { href: '/replays/', label: 'Replay' },
   { href: '/priere/', label: 'Prière' },
-  { href: '/replays/', label: 'Replays' },
-  { href: '/programmes/binsga/', label: 'BINSGA' },
 ] as const;
 
 export const NAV_SECONDARY = [
   { href: '/actualites/', label: 'Actualités' },
-  { href: '/telecharger/', label: 'Télécharger' },
+  { href: '/apprendre/', label: 'Apprentissage' },
   { href: '/a-propos/', label: 'À propos' },
   { href: '/contact/', label: 'Contact' },
 ] as const;
