@@ -1,15 +1,9 @@
 ---
-import { existsSync, statSync } from 'node:fs';
-import path from 'node:path';
-
 import BaseLayout from '../layouts/BaseLayout.astro';
 import InstallBadges from '../components/InstallBadges.astro';
+import { APK_RELEASE } from '../data/apk';
 
 const title = 'Télécharger l’application';
-const apkPath = path.join(process.cwd(), 'public', 'telechargements', 'radio-iqra-bf.apk');
-const apkSize = existsSync(apkPath) ? statSync(apkPath).size : null;
-const apkSizeLabel =
-  apkSize === null ? null : `${(apkSize / 1_048_576).toFixed(1).replace('.', ',')} Mo`;
 ---
 
 <BaseLayout
@@ -35,10 +29,19 @@ const apkSizeLabel =
         <p class="eyebrow">Android</p>
         <h2>Installer l’APK</h2>
         <p style="color: var(--muted);">
-          Le fichier APK est fourni par la radio{apkSizeLabel ? ` (${apkSizeLabel})` : ''}. Il ne
-          passe pas par Google Play : Android peut afficher un avertissement de sécurité, c’est
-          normal pour une installation directe.
+          APK Android <strong>version {APK_RELEASE.version}</strong> ({APK_RELEASE.sizeLabel}),
+          identifiant <code>{APK_RELEASE.packageId}</code>, signée par EAS. Elle ne passe pas par
+          Google Play : Android peut afficher un avertissement de sécurité, c’est normal pour une
+          installation directe.
         </p>
+        <div class="notice">
+          <strong>Ancienne application déjà installée ?</strong>
+          <p>
+            Cette version a un identifiant différent de l’ancienne application RADIO IQRA BF.
+            Android ne la mettra donc pas à jour automatiquement : désinstallez l’ancienne avant
+            d’installer celle-ci. Vos favoris et téléchargements locaux ne seront pas transférés.
+          </p>
+        </div>
         <ol class="install-steps">
           <li>
             Touchez « Android (APK) » ci-dessus, puis ouvrez le fichier téléchargé depuis vos
@@ -55,14 +58,18 @@ const apkSizeLabel =
           <li>Ouvrez RADIO IQRA BF et autorisez les notifications si vous voulez les alertes.</li>
         </ol>
         <p style="margin: 1rem 0 0;">
-          <a
-            class="btn btn-sm"
-            href="/telechargements/radio-iqra-bf.apk"
-            download="RADIO-IQRA-BF.apk"
-          >
+          <a class="btn btn-sm" href={APK_RELEASE.proxyPath}>
             Télécharger l’APK Android
           </a>
         </p>
+        <details style="margin-top: 0.75rem; color: var(--muted); font-size: 0.85rem;">
+          <summary style="cursor: pointer; min-height: 44px; display: flex; align-items: center;">
+            Vérifier l’intégrité du fichier
+          </summary>
+          <p style="word-break: break-all;">
+            SHA-256 : <code>{APK_RELEASE.sha256}</code>
+          </p>
+        </details>
       </div>
 
       <div class="panel" id="installer-iphone">

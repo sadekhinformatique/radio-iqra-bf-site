@@ -1,4 +1,6 @@
 ---
+import { APK_RELEASE } from '../data/apk';
+
 /**
  * Badges d'installation : APK Android et PWA iPhone.
  * Les visuels de store sont utilisés comme repères, avec des libellés
@@ -9,7 +11,7 @@
 <div class="store-badges">
   <a
     class="store-badge"
-    href="/telechargements/radio-iqra-bf.apk"
+    href={APK_RELEASE.proxyPath}
     download="RADIO-IQRA-BF.apk"
     aria-label="Télécharger l’APK Android, hors Google Play"
   >

@@ -36,6 +36,15 @@ npm run sync:youtube # met à jour src/data/videos.json
 fly deploy           # déploie sur Fly.io
 ```
 
+## APK Android
+
+L'APK (102 Mo) dépasse la limite GitHub de 100 Mo par fichier Git : il est publié comme
+**asset de GitHub Release** dans ce dépôt. Le site expose un lien stable
+`/telechargements/radio-iqra-bf.apk` qui redirige (302) vers l'asset.
+
+À chaque nouvelle release, mettre à jour `src/data/apk.ts` (version, taille, SHA-256, URL),
+puis redéployer. L'APK actuel est signé par EAS : `com.radioiqrabf.app`, version 0.1.0.
+
 ## Administration
 
 Panneau : `https://radio-iqra-bf-site.fly.dev/admin/` (connexion par mot de passe unique).
