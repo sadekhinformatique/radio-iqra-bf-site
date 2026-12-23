@@ -16,6 +16,15 @@ const FORWARDED_HEADERS = [
   'last-modified',
 ] as const;
 
+const CORS_HEADERS: Record<string, string> = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+  'Access-Control-Allow-Headers': 'Range, Accept',
+  'Access-Control-Expose-Headers': 'Content-Length, Content-Range, Accept-Ranges',
+};
+
+export const OPTIONS: APIRoute = () => new Response(null, { status: 204, headers: CORS_HEADERS });
+
 /**
  * Proxy audio du système d'apprentissage.
  * L'application cliente ne connaît que la clé logique (ex. /audio/ar/001001) ;
@@ -31,10 +40,14 @@ export const GET: APIRoute = async ({ params, request }) => {
   } catch {
     return new Response('Index audio indisponible.', { status: 503 });
   }
-  if (!entry) return new Response('Audio introuvable.', { status: 404 });
+  if (!entry) {
+    return new Response('Audio introuvable.', { status: 404, headers: CORS_HEADERS });
+  }
 
   const apiKey = process.env.AZURACAST_API_KEY;
-  if (!apiKey) return new Response('Service audio non configuré.', { status: 503 });
+  if (!apiKey) {
+    return new Response('Service audio non configuré.', { status: 503, headers: CORS_HEADERS });
+  }
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
@@ -54,7 +67,7 @@ export const GET: APIRoute = async ({ params, request }) => {
       return new Response('Audio temporairement indisponible.', { status: 502 });
     }
 
-    const responseHeaders = new Headers();
+    const responseHeaders = new Headers(CORS_HEADERS);
     for (const name of FORWARDED_HEADERS) {
       const value = upstream.headers.get(name);
       if (value) responseHeaders.set(name, value);
