@@ -37,7 +37,6 @@ export const NAV_PRIMARY = [
 ] as const;
 
 export const NAV_SECONDARY = [
-  { href: '/coran/', label: 'Lire le Coran' },
   { href: '/actualites/', label: 'Actualités' },
   { href: '/telecharger/', label: 'Télécharger' },
   { href: '/a-propos/', label: 'À propos' },
