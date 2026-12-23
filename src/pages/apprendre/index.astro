@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { allSurahs, totalVerses } from '../../lib/quran-data';
+
+export const prerender = false;
+
+const surahs = allSurahs();
+---
+
+<BaseLayout
+  title="Apprendre le Coran"
+  description="Apprendre le Coran verset par verset : lecture arabe, traduction française, audio, mémorisation et quiz."
+  canonicalPath="/apprendre/"
+>
+  <div class="page-head">
+    <div class="container">
+      <h1>Apprendre le Coran</h1>
+      <p>
+        {surahs.length} sourates · {totalVerses()} versets · texte arabe, traduction française,
+        audio et progression enregistrée sur votre appareil.
+      </p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" style="display: grid; gap: 1.25rem;">
+      <div class="learning-stats">
+        <div><strong data-stat="memorized">0</strong><span>versets appris</span></div>
+        <div><strong data-stat="surahs">0</strong><span>sourates en cours</span></div>
+        <div><strong data-stat="streak">0</strong><span>jours d’affilée</span></div>
+      </div>
+
+      <div class="resume-card" data-resume hidden>
+        <div>
+          <p class="eyebrow" style="margin: 0 0 0.2rem;">Reprendre</p>
+          <h2 data-resume-title></h2>
+          <p data-resume-subtitle></p>
+        </div>
+        <a class="btn btn-gold btn-sm" href="/apprendre/" data-resume-link>Continuer</a>
+      </div>
+
+      <div class="btn-row">
+        <a class="btn btn-ghost btn-sm" href="/apprendre/quiz/">Faire le quiz</a>
+        <a class="btn btn-ghost btn-sm" href="/apprendre/enfant/">Mode enfant</a>
+      </div>
+
+      <div class="field">
+        <label for="learning-search">Rechercher une sourate</label>
+        <input
+          id="learning-search"
+          class="search-input"
+          type="search"
+          placeholder="Nom, numéro…"
+          autocomplete="off"
+        />
+      </div>
+
+      <ul class="learning-surah-list">
+        {surahs.map((surah) => (
+          <li
+            class="learning-surah"
+            data-surah={surah.number}
+            data-count={surah.verseCount}
+            data-name={surah.nameFr}
+            data-search={`${surah.number} ${surah.nameFr} ${surah.nameAr}`}
+          >
+            <a class="learning-surah-link" href={`/apprendre/${surah.number}/`}>
+              <span class="learning-surah-num">{surah.number}</span>
+              <span class="learning-surah-text">
+                <strong>{surah.nameFr}</strong>
+                <small>
+                  {surah.verseCount} versets
+                  <span class="ar-inline" lang="ar" dir="rtl">{surah.nameAr}</span>
+                </small>
+              </span>
+              <span class="learning-surah-progress">
+                <span data-progress-label>0 %</span>
+                <span class="learning-track"><span data-progress-bar></span></span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { loadProgress, surahProgress } from '../../lib/learning-progress';
+
+  const progress = loadProgress();
+  const memorized = Object.values(progress.verses).filter(
+    (entry) => entry.status === 'memorized',
+  ).length;
+  const surahsTouched = new Set(
+    Object.keys(progress.verses).map((key) => Number(key.slice(0, 3))),
+  ).size;
+
+  const stat = (name: string, value: number): void => {
+    const element = document.querySelector<HTMLElement>(`[data-stat="${name}"]`);
+    if (element) element.textContent = String(value);
+  };
+  stat('memorized', memorized);
+  stat('surahs', surahsTouched);
+  stat('streak', progress.streak.count);
+
+  for (const row of document.querySelectorAll<HTMLElement>('[data-surah]')) {
+    const number = Number(row.dataset.surah);
+    const count = Number(row.dataset.count);
+    const value = surahProgress(progress, number, count);
+    const label = row.querySelector<HTMLElement>('[data-progress-label]');
+    const bar = row.querySelector<HTMLElement>('[data-progress-bar]');
+    if (label) label.textContent = `${value.percent} %`;
+    if (bar) bar.style.width = `${value.percent}%`;
+  }
+
+  const resume = document.querySelector<HTMLElement>('[data-resume]');
+  if (resume && progress.lastPosition) {
+    const { surah, verse } = progress.lastPosition;
+    const row = document.querySelector<HTMLElement>(`[data-surah="${surah}"]`);
+    const title = resume.querySelector<HTMLElement>('[data-resume-title]');
+    const subtitle = resume.querySelector<HTMLElement>('[data-resume-subtitle]');
+    const link = resume.querySelector<HTMLAnchorElement>('[data-resume-link]');
+    if (title) title.textContent = row?.dataset.name ?? `Sourate ${surah}`;
+    if (subtitle) subtitle.textContent = `Reprendre au verset ${verse}`;
+    if (link) link.href = `/apprendre/${surah}/${verse}/`;
+    resume.hidden = false;
+  }
+
+  const search = document.querySelector<HTMLInputElement>('#learning-search');
+  const normalize = (value: string): string =>
+    value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  search?.addEventListener('input', () => {
+    const query = normalize(search.value);
+    for (const row of document.querySelectorAll<HTMLElement>('[data-surah]')) {
+      row.hidden = query.length > 0 && !normalize(row.dataset.search ?? '').includes(query);
+    }
+  });
+</script>

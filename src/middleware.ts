@@ -16,7 +16,9 @@ const PUBLIC_CSP = [
   "img-src 'self' data: https://i.ytimg.com",
   "font-src 'self'",
   'media-src https://a10.asurahosting.com https://a10.asurahosting.com:8170',
-  'connect-src https://a10.asurahosting.com',
+  import.meta.env.DEV
+    ? 'connect-src https://a10.asurahosting.com ws://localhost:4321 ws://127.0.0.1:4321'
+    : 'connect-src https://a10.asurahosting.com',
   'frame-src https://www.youtube-nocookie.com https://www.youtube.com',
   "frame-ancestors 'none'",
   "base-uri 'self'",

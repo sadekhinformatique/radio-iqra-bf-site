@@ -1,0 +1,150 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { findSurah } from '../../../lib/quran-data';
+
+export const prerender = false;
+
+const number = Number(Astro.params.surah);
+const surah = findSurah(number);
+if (!surah) return Astro.redirect('/apprendre/');
+
+const surahKey = String(surah.number).padStart(3, '0');
+---
+
+<BaseLayout
+  title={surah.nameFr}
+  description={`Apprendre la sourate ${surah.nameFr} (${surah.verseCount} versets) : texte arabe, traduction française et audio.`}
+  canonicalPath={`/apprendre/${surah.number}/`}
+>
+  <div class="page-head">
+    <div class="container">
+      <ol class="crumbs">
+        <li><a href="/apprendre/">Apprendre</a></li>
+        <li aria-current="page">{surah.nameFr}</li>
+      </ol>
+      <h1>{surah.nameFr}</h1>
+      <p>{surah.subtitleFr} · {surah.verseCount} versets</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" style="display: grid; gap: 1rem;">
+      <div class="panel learning-hero" data-surah-hero data-count={surah.verseCount} data-number={surah.number}>
+        <p class="quran-text quran-text-lg" lang="ar" dir="rtl" style="text-align: center;">
+          {surah.nameAr}
+        </p>
+        <h2>{surah.nameFr}</h2>
+        <p class="muted">{surah.verseCount} versets · progression enregistrée sur cet appareil</p>
+        <div class="learning-hero-actions">
+          <button
+            class="btn btn-sm"
+            type="button"
+            data-audio-set="full"
+            data-audio-key={surahKey}
+            data-audio-title={`${surah.nameFr} · Sourate complète`}
+          >
+            ▶ Écouter la sourate
+          </button>
+          <span class="learning-progress-text" data-hero-percent>0 %</span>
+        </div>
+        <div class="learning-track learning-track-lg"><span data-hero-bar></span></div>
+      </div>
+
+      <div class="chips" role="group" aria-label="Filtrer les versets">
+        <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">Tous</button>
+        <button class="chip" type="button" data-filter="memorized" aria-pressed="false">Appris</button>
+        <button class="chip" type="button" data-filter="review" aria-pressed="false">À revoir</button>
+        <button class="chip" type="button" data-filter="favorites" aria-pressed="false">Favoris</button>
+      </div>
+
+      <ul class="learning-verse-list">
+        {surah.verses.map((verse) => {
+          const key = `${surahKey}${String(verse.number).padStart(3, '0')}`;
+          return (
+            <li class="learning-verse-row" data-verse={verse.number} data-key={key}>
+              <a class="learning-verse-main" href={`/apprendre/${surah.number}/${verse.number}/`}>
+                <span class="learning-verse-num">{verse.number}</span>
+                <span class="learning-verse-text">
+                  <strong>Verset {verse.number}</strong>
+                  <small data-verse-status>Non commencé</small>
+                </span>
+              </a>
+              <button
+                class="icon-play"
+                type="button"
+                aria-label={`Écouter le verset ${verse.number} en arabe`}
+                data-audio-set="ar"
+                data-audio-key={key}
+                data-audio-title={`${surah.nameFr} · verset ${verse.number}`}
+              >
+                ▶
+              </button>
+              <a class="icon-chevron" href={`/apprendre/${surah.number}/${verse.number}/`} aria-label={`Ouvrir le verset ${verse.number}`}>›</a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { bindLearningAudio } from '../../../scripts/learning-audio';
+  import { loadProgress, surahProgress } from '../../../lib/learning-progress';
+
+  bindLearningAudio();
+  const progress = loadProgress();
+  const hero = document.querySelector<HTMLElement>('[data-surah-hero]');
+  if (hero) {
+    const value = surahProgress(progress, Number(hero.dataset.number), Number(hero.dataset.count));
+    const percent = hero.querySelector<HTMLElement>('[data-hero-percent]');
+    const bar = hero.querySelector<HTMLElement>('[data-hero-bar]');
+    if (percent) percent.textContent = `${value.percent} %`;
+    if (bar) bar.style.width = `${value.percent}%`;
+  }
+
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-verse]')];
+  for (const row of rows) {
+    const entry = progress.verses[row.dataset.key ?? ''];
+    const label = row.querySelector<HTMLElement>('[data-verse-status]');
+    if (label) {
+      label.textContent =
+        entry?.status === 'memorized'
+          ? 'Appris'
+          : entry?.status === 'review'
+            ? 'À revoir'
+            : entry?.status === 'learning'
+              ? 'En cours'
+              : 'Non commencé';
+    }
+    if (entry?.status === 'memorized') row.classList.add('is-memorized');
+    if (progress.favorites.includes(row.dataset.key ?? '')) row.classList.add('is-favorite');
+  }
+
+  const filterButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  let filter = 'all';
+  const applyFilter = (): void => {
+    for (const row of rows) {
+      const key = row.dataset.key ?? '';
+      const entry = progress.verses[key];
+      const matches =
+        filter === 'all' ||
+        (filter === 'memorized' && entry?.status === 'memorized') ||
+        (filter === 'review' && (entry?.status === 'review' || entry?.status === 'learning')) ||
+        (filter === 'favorites' && progress.favorites.includes(key));
+      row.hidden = !matches;
+    }
+    for (const button of filterButtons) {
+      const active = button.dataset.filter === filter;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    }
+  };
+  for (const button of filterButtons) {
+    button.addEventListener('click', () => {
+      filter = button.dataset.filter ?? 'all';
+      applyFilter();
+    });
+  }
+  applyFilter();
+</script>

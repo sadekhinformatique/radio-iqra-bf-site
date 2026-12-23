@@ -1,0 +1,208 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { findVerse } from '../../../../lib/quran-data';
+
+export const prerender = false;
+
+const surahNumber = Number(Astro.params.surah);
+const verseNumber = Number(Astro.params.verse);
+const found = findVerse(surahNumber, verseNumber);
+if (!found) return Astro.redirect('/apprendre/');
+
+const { surah, verse } = found;
+const key = `${String(surah.number).padStart(3, '0')}${String(verse.number).padStart(3, '0')}`;
+---
+
+<BaseLayout
+  title={`Récitation - ${surah.nameFr} ${verse.number}`}
+  description="Enregistrez et réécoutez votre récitation d'un verset, comparée au modèle arabe."
+  canonicalPath={`/apprendre/${surah.number}/${verse.number}/recitation/`}
+  noindex
+>
+  <div class="page-head">
+    <div class="container">
+      <ol class="crumbs">
+        <li><a href="/apprendre/">Apprendre</a></li>
+        <li><a href={`/apprendre/${surah.number}/${verse.number}/`}>{surah.nameFr} · {verse.number}</a></li>
+        <li aria-current="page">Récitation</li>
+      </ol>
+      <h1>Récitation</h1>
+      <p>Écoutez le modèle, enregistrez votre lecture, puis comparez.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div
+      class="container"
+      data-context
+      data-surah={surah.number}
+      data-verse={verse.number}
+      style="display: grid; gap: 1rem; max-width: 760px;"
+    >
+      <div class="panel verse-study">
+        <p class="quran-text quran-text-lg" lang="ar" dir="rtl">{verse.ar}</p>
+        <div class="verse-study-divider"></div>
+        <p class="verse-translation">{verse.fr}</p>
+      </div>
+
+      <div class="panel" style="display: grid; gap: 0.85rem; justify-items: center;">
+        <h2 style="margin: 0; align-self: start;">Ma récitation</h2>
+
+        <button class="record-button" type="button" data-record aria-label="Enregistrer ma récitation">
+          <span data-record-icon aria-hidden="true">●</span>
+        </button>
+        <p class="record-timer" data-timer>00:00</p>
+        <p class="live-note" data-record-status>Appuyez pour enregistrer.</p>
+
+        <p class="alert alert-error" data-error hidden role="alert"></p>
+
+        <div class="learning-audio-grid" style="width: 100%;">
+          <button class="audio-action" type="button" data-audio-set="ar" data-audio-key={key} data-audio-title={`${surah.nameFr} · ${verse.number}`}>
+            <span aria-hidden="true">▶</span> Modèle
+          </button>
+          <button class="audio-action" type="button" data-play-recording disabled>
+            <span aria-hidden="true">▶</span> Ma voix
+          </button>
+        </div>
+
+        <button class="btn btn-ghost btn-sm" type="button" data-reset hidden>Recommencer</button>
+
+        <p class="live-note" style="margin: 0;">
+          L’enregistrement reste dans cette page, sur votre appareil. Il n’est jamais envoyé au serveur.
+        </p>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" type="button" data-mark="review">À revoir</button>
+        <button class="btn btn-gold" type="button" data-mark="memorized">Je le connais</button>
+      </div>
+
+      <p class="live-note">Auto-évaluation personnelle : aucune note religieuse n’est délivrée.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { bindLearningAudio } from '../../../../scripts/learning-audio';
+  import {
+    loadProgress,
+    markVerse,
+    saveProgress,
+    type VerseStatus,
+  } from '../../../../lib/learning-progress';
+
+  const context = document.querySelector<HTMLElement>('[data-context]');
+  const surah = Number(context?.dataset.surah ?? 0);
+  const verse = Number(context?.dataset.verse ?? 0);
+
+  const recordButton = document.querySelector<HTMLButtonElement>('[data-record]');
+  const recordIcon = document.querySelector<HTMLElement>('[data-record-icon]');
+  const recordStatus = document.querySelector<HTMLElement>('[data-record-status]');
+  const timer = document.querySelector<HTMLElement>('[data-timer]');
+  const error = document.querySelector<HTMLElement>('[data-error]');
+  const playback = document.querySelector<HTMLButtonElement>('[data-play-recording]');
+  const reset = document.querySelector<HTMLButtonElement>('[data-reset]');
+
+  bindLearningAudio();
+
+  let recorder: MediaRecorder | null = null;
+  let chunks: Blob[] = [];
+  let recordingUrl: string | null = null;
+  let interval: number | null = null;
+  let startedAt = 0;
+
+  const showError = (message: string): void => {
+    if (!error) return;
+    error.textContent = message;
+    error.hidden = message.length === 0;
+  };
+
+  const stopTimer = (): void => {
+    if (interval !== null) window.clearInterval(interval);
+    interval = null;
+  };
+
+  const setRecordingUi = (recording: boolean): void => {
+    if (recordButton) {
+      recordButton.classList.toggle('is-recording', recording);
+      recordButton.setAttribute(
+        'aria-label',
+        recording ? 'Arrêter l’enregistrement' : 'Enregistrer ma récitation',
+      );
+    }
+    if (recordIcon) recordIcon.textContent = recording ? '■' : '●';
+    if (recordStatus) recordStatus.textContent = recording ? 'Enregistrement en cours…' : 'Enregistrement prêt.';
+  };
+
+  recordButton?.addEventListener('click', async () => {
+    if (recorder?.state === 'recording') {
+      recorder.stop();
+      return;
+    }
+    showError('');
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      showError('Enregistrement non disponible sur ce navigateur. Utilisez l’application mobile.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      chunks = [];
+      recorder = new MediaRecorder(stream);
+      recorder.addEventListener('dataavailable', (event) => {
+        if (event.data.size > 0) chunks.push(event.data);
+      });
+      recorder.addEventListener('stop', () => {
+        stream.getTracks().forEach((track) => track.stop());
+        stopTimer();
+        setRecordingUi(false);
+        if (recordingUrl) URL.revokeObjectURL(recordingUrl);
+        recordingUrl = URL.createObjectURL(new Blob(chunks, { type: recorder?.mimeType || 'audio/webm' }));
+        if (playback) playback.disabled = false;
+        if (reset) reset.hidden = false;
+      });
+      recorder.start();
+      startedAt = Date.now();
+      setRecordingUi(true);
+      interval = window.setInterval(() => {
+        const seconds = Math.floor((Date.now() - startedAt) / 1000);
+        if (timer) {
+          timer.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+        }
+      }, 250);
+    } catch {
+      showError('Micro refusé ou indisponible. Autorisez le microphone puis réessayez.');
+    }
+  });
+
+  playback?.addEventListener('click', () => {
+    if (!recordingUrl) return;
+    const item = {
+      src: recordingUrl,
+      title: 'Ma récitation',
+      subtitle: `Sourate ${surah} · verset ${verse}`,
+      mode: 'ondemand' as const,
+      trackId: `recitation-${surah}-${verse}`,
+    };
+    window.dispatchEvent(new CustomEvent('iqra:play', { detail: { item, queue: [item] } }));
+  });
+
+  reset?.addEventListener('click', () => {
+    if (recordingUrl) URL.revokeObjectURL(recordingUrl);
+    recordingUrl = null;
+    chunks = [];
+    if (playback) playback.disabled = true;
+    if (reset) reset.hidden = true;
+    if (timer) timer.textContent = '00:00';
+    if (recordStatus) recordStatus.textContent = 'Appuyez pour enregistrer.';
+  });
+
+  let progress = loadProgress();
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-mark]')) {
+    button.addEventListener('click', () => {
+      progress = markVerse(progress, surah, verse, button.dataset.mark as VerseStatus);
+      saveProgress(progress);
+      button.textContent = 'Enregistré ✓';
+      button.disabled = true;
+    });
+  }
+</script>

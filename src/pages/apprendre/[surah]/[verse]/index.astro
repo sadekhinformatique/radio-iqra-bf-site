@@ -1,0 +1,210 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { adjacentVerse, findVerse } from '../../../../lib/quran-data';
+
+export const prerender = false;
+
+const surahNumber = Number(Astro.params.surah);
+const verseNumber = Number(Astro.params.verse);
+const found = findVerse(surahNumber, verseNumber);
+if (!found) return Astro.redirect('/apprendre/');
+
+const { surah, verse } = found;
+const key = `${String(surah.number).padStart(3, '0')}${String(verse.number).padStart(3, '0')}`;
+const previous = adjacentVerse(surah.number, verse.number, -1);
+const next = adjacentVerse(surah.number, verse.number, 1);
+const title = `${surah.nameFr} · ${verse.number}`;
+---
+
+<BaseLayout
+  title={`${surah.nameFr} - verset ${verse.number}`}
+  description={`Verset ${verse.number} de la sourate ${surah.nameFr} : texte arabe, traduction française et audio.`}
+  canonicalPath={`/apprendre/${surah.number}/${verse.number}/`}
+>
+  <div class="page-head">
+    <div class="container">
+      <ol class="crumbs">
+        <li><a href="/apprendre/">Apprendre</a></li>
+        <li><a href={`/apprendre/${surah.number}/`}>{surah.nameFr}</a></li>
+        <li aria-current="page">Verset {verse.number}</li>
+      </ol>
+      <h1>{surah.nameFr} · {verse.number}</h1>
+      <p>Verset {verse.number} sur {surah.verseCount}</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" style="display: grid; gap: 1rem; max-width: 860px;">
+      <div class="panel verse-study" data-study data-surah={surah.number} data-verse={verse.number}>
+        <div class="verse-study-head">
+          <span class="pill" data-status-pill>Non commencé</span>
+          <button class="chip" type="button" data-favorite aria-pressed="false">☆ Favori</button>
+        </div>
+
+        <p class="quran-text quran-text-lg" lang="ar" dir="rtl">{verse.ar}</p>
+        <div class="verse-study-divider"></div>
+        <p class="verse-translation">{verse.fr}</p>
+      </div>
+
+      <div class="panel learning-audio-panel">
+        <div class="section-title" style="margin: 0;">
+          <h2>Audio du verset</h2>
+          <span class="muted small">hébergé sur AzuraCast</span>
+        </div>
+        <div class="learning-audio-grid">
+          <button
+            class="audio-action"
+            type="button"
+            data-audio-set="ar"
+            data-audio-key={key}
+            data-audio-title={title}
+          >
+            <span aria-hidden="true">▶</span> Arabe
+          </button>
+          <button
+            class="audio-action"
+            type="button"
+            data-audio-set="fr"
+            data-audio-key={key}
+            data-audio-title={title}
+          >
+            <span aria-hidden="true">▶</span> Français
+          </button>
+        </div>
+
+        <div class="learning-option-row">
+          <span class="learning-option-label">Répéter</span>
+          <button class="chip is-active" type="button" data-repeat="1" aria-pressed="true">1×</button>
+          <button class="chip" type="button" data-repeat="3" aria-pressed="false">3×</button>
+          <button class="chip" type="button" data-repeat="5" aria-pressed="false">5×</button>
+        </div>
+        <div class="learning-option-row">
+          <span class="learning-option-label">Vitesse</span>
+          <button class="chip" type="button" data-rate="0.75" aria-pressed="false">0,75×</button>
+          <button class="chip is-active" type="button" data-rate="1" aria-pressed="true">1×</button>
+          <button class="chip" type="button" data-rate="1.25" aria-pressed="false">1,25×</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-gold" type="button" data-mark="memorized">Marquer comme appris</button>
+        <button class="btn btn-ghost" type="button" data-mark="review">À revoir</button>
+      </div>
+
+      <div class="btn-row">
+        <a class="btn btn-ghost btn-sm" href={`/apprendre/${surah.number}/${verse.number}/memorisation/`}>Mémorisation</a>
+        <a class="btn btn-ghost btn-sm" href={`/apprendre/${surah.number}/${verse.number}/recitation/`}>Récitation</a>
+      </div>
+
+      <div class="learning-nav-row">
+        {previous ? (
+          <a class="btn btn-ghost btn-sm" href={`/apprendre/${previous.surah}/${previous.verse}/`}>← Précédent</a>
+        ) : (
+          <span></span>
+        )}
+        {next ? (
+          <a class="btn btn-ghost btn-sm" href={`/apprendre/${next.surah}/${next.verse}/`}>Suivant →</a>
+        ) : (
+          <span></span>
+        )}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import {
+    loadProgress,
+    markVerse,
+    saveProgress,
+    setLastPosition,
+    statusLabel,
+    toggleFavorite,
+    type VerseStatus,
+  } from '../../../../lib/learning-progress';
+  import { bindLearningAudio, bindRateButtons } from '../../../../scripts/learning-audio';
+  import type { PlayerItem, PlayerStateDetail } from '../../../../lib/player-types';
+
+  const study = document.querySelector<HTMLElement>('[data-study]');
+  const surah = Number(study?.dataset.surah ?? 0);
+  const verse = Number(study?.dataset.verse ?? 0);
+
+  let progress = setLastPosition(loadProgress(), surah, verse);
+  saveProgress(progress);
+
+  const pill = document.querySelector<HTMLElement>('[data-status-pill]');
+  const favorite = document.querySelector<HTMLButtonElement>('[data-favorite]');
+
+  const paint = (): void => {
+    const key = `${String(surah).padStart(3, '0')}${String(verse).padStart(3, '0')}`;
+    const entry = progress.verses[key];
+    if (pill) pill.textContent = statusLabel(entry?.status);
+    if (favorite) {
+      const active = progress.favorites.includes(key);
+      favorite.textContent = active ? '★ Favori' : '☆ Favori';
+      favorite.setAttribute('aria-pressed', String(active));
+      favorite.classList.toggle('is-active', active);
+    }
+  };
+  paint();
+
+  favorite?.addEventListener('click', () => {
+    progress = toggleFavorite(progress, surah, verse);
+    saveProgress(progress);
+    paint();
+  });
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-mark]')) {
+    button.addEventListener('click', () => {
+      progress = markVerse(progress, surah, verse, button.dataset.mark as VerseStatus);
+      saveProgress(progress);
+      paint();
+    });
+  }
+
+  bindLearningAudio();
+  bindRateButtons();
+
+  let repeat = 1;
+  let remaining = 1;
+  let lastItem: PlayerItem | null = null;
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-repeat]')) {
+    button.addEventListener('click', () => {
+      repeat = Number(button.dataset.repeat ?? '1');
+      remaining = repeat;
+      for (const other of document.querySelectorAll<HTMLButtonElement>('[data-repeat]')) {
+        const active = other === button;
+        other.classList.toggle('is-active', active);
+        other.setAttribute('aria-pressed', String(active));
+      }
+    });
+  }
+
+  for (const button of document.querySelectorAll<HTMLElement>('[data-audio-set]')) {
+    button.addEventListener('click', () => {
+      remaining = repeat;
+    });
+  }
+
+  window.addEventListener('iqra:player-state', (event) => {
+    const detail = (event as CustomEvent<PlayerStateDetail>).detail;
+    if (detail?.playing && detail.item) {
+      const trackId = detail.item.trackId ?? '';
+      if (trackId.startsWith('learn-ar-') || trackId.startsWith('learn-fr-')) {
+        lastItem = detail.item;
+      }
+    }
+  });
+
+  window.addEventListener('iqra:ended', (event) => {
+    const item = (event as CustomEvent<{ item?: PlayerItem | null }>).detail?.item;
+    if (!item || !lastItem || item.trackId !== lastItem.trackId) return;
+    if (remaining > 1) {
+      remaining -= 1;
+      window.dispatchEvent(new CustomEvent('iqra:play', { detail: { item: lastItem, queue: [lastItem] } }));
+    } else {
+      remaining = repeat;
+    }
+  });
+</script>

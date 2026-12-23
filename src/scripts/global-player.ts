@@ -166,6 +166,9 @@ audio.addEventListener('pause', () => {
 });
 audio.addEventListener('ended', () => {
   savePosition(true);
+  window.dispatchEvent(
+    new CustomEvent('iqra:ended', { detail: { item: current } }),
+  );
   if (queue.length > 1) move(1);
   else paint();
 });
@@ -204,6 +207,13 @@ window.addEventListener('iqra:play', (event) => {
   const detail = (event as CustomEvent<{ item?: PlayerItem; queue?: PlayerItem[]; startIndex?: number }>)
     .detail;
   if (detail?.item) load(detail.item, detail.queue, detail.startIndex);
+});
+
+window.addEventListener('iqra:rate', (event) => {
+  const rate = Number((event as CustomEvent<{ rate?: number }>).detail?.rate);
+  if (Number.isFinite(rate)) {
+    audio.playbackRate = Math.min(2, Math.max(0.5, rate));
+  }
 });
 
 paint();

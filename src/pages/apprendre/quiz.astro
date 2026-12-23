@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { allVerseEntries } from '../../lib/quran-data';
+
+export const prerender = false;
+
+interface Question {
+  surah: number;
+  verse: number;
+  arabic: string;
+  options: string[];
+  correct: number;
+}
+
+const pool = allVerseEntries().filter((entry) => entry.fr.trim().length > 0 && entry.ar.trim().length > 0);
+const shuffled = [...pool].sort(() => Math.random() - 0.5);
+const questions: Question[] = [];
+const used = new Set<string>();
+
+for (const entry of shuffled) {
+  if (questions.length >= 5) break;
+  if (used.has(entry.fr)) continue;
+  const distractors = shuffled
+    .filter((candidate) => candidate.fr !== entry.fr && !used.has(candidate.fr))
+    .slice(0, 2)
+    .map((candidate) => candidate.fr);
+  if (new Set(distractors).size < 2) continue;
+  const options = [entry.fr, ...distractors].sort(() => Math.random() - 0.5);
+  questions.push({
+    surah: entry.surah,
+    verse: entry.verse,
+    arabic: entry.ar,
+    options,
+    correct: options.indexOf(entry.fr),
+  });
+  used.add(entry.fr);
+}
+---
+
+<BaseLayout
+  title="Quiz"
+  description="Quiz d'apprentissage du Coran : retrouver la traduction française d'un verset."
+  canonicalPath="/apprendre/quiz/"
+  noindex
+>
+  <div class="page-head">
+    <div class="container">
+      <ol class="crumbs">
+        <li><a href="/apprendre/">Apprendre</a></li>
+        <li aria-current="page">Quiz</li>
+      </ol>
+      <h1>Quiz</h1>
+      <p>Retrouvez la traduction française de chaque verset.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" style="display: grid; gap: 1rem; max-width: 760px;" data-quiz>
+      {questions.map((question, index) => (
+        <article class="panel quiz-question" data-question={index} hidden={index !== 0}>
+          <p class="eyebrow">Question {index + 1} / {questions.length}</p>
+          <p class="quran-text quran-text-lg" lang="ar" dir="rtl">{question.arabic}</p>
+          <h2>Quelle est la traduction de ce verset ?</h2>
+          <div class="quiz-options">
+            {question.options.map((option, optionIndex) => (
+              <button
+                class="quiz-option"
+                type="button"
+                data-option
+                data-correct={optionIndex === question.correct ? 'true' : 'false'}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+          <p class="quiz-feedback" data-feedback hidden></p>
+          <button class="btn btn-sm" type="button" data-next hidden>Question suivante</button>
+        </article>
+      ))}
+
+      <article class="panel quiz-end" data-end hidden>
+        <h2>Quiz terminé</h2>
+        <p class="quiz-score" data-end-score></p>
+        <div class="btn-row">
+          <a class="btn" href="/apprendre/quiz/">Recommencer</a>
+          <a class="btn btn-ghost" href="/apprendre/">Retour à la bibliothèque</a>
+        </div>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { loadProgress, recordQuiz, saveProgress } from '../../lib/learning-progress';
+
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-question]')];
+  const end = document.querySelector<HTMLElement>('[data-end]');
+  const endScore = document.querySelector<HTMLElement>('[data-end-score]');
+  let index = 0;
+  let score = 0;
+  let answered = false;
+
+  const show = (next: number): void => {
+    cards.forEach((card, cardIndex) => {
+      card.hidden = cardIndex !== next;
+    });
+  };
+
+  for (const card of cards) {
+    const feedback = card.querySelector<HTMLElement>('[data-feedback]');
+    const next = card.querySelector<HTMLButtonElement>('[data-next]');
+    for (const option of card.querySelectorAll<HTMLButtonElement>('[data-option]')) {
+      option.addEventListener('click', () => {
+        if (answered) return;
+        answered = true;
+        const correct = option.dataset.correct === 'true';
+        if (correct) score += 1;
+        for (const other of card.querySelectorAll<HTMLButtonElement>('[data-option]')) {
+          other.disabled = true;
+          if (other.dataset.correct === 'true') other.classList.add('is-correct');
+        }
+        if (!correct) option.classList.add('is-wrong');
+        if (feedback) {
+          feedback.hidden = false;
+          feedback.textContent = correct ? 'Bonne réponse.' : 'Ce n’est pas la bonne traduction.';
+        }
+        saveProgress(recordQuiz(loadProgress(), correct));
+        if (next) next.hidden = false;
+      });
+    }
+    next?.addEventListener('click', () => {
+      answered = false;
+      index += 1;
+      if (index >= cards.length) {
+        cards.forEach((item) => {
+          item.hidden = true;
+        });
+        if (end) end.hidden = false;
+        if (endScore) endScore.textContent = `${score} bonne(s) réponse(s) sur ${cards.length}.`;
+      } else {
+        show(index);
+      }
+    });
+  }
+</script>

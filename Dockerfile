@@ -16,5 +16,6 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/src/server/audio-index.json ./audio-index.json
+COPY --from=build /app/src/server/quran.json ./quran.json
 EXPOSE 8080
 CMD ["node", "./dist/server/entry.mjs"]

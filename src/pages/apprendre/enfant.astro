@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { findSurah } from '../../lib/quran-data';
+
+export const prerender = false;
+
+const kidSurahs = [1, 112, 114]
+  .map((number) => findSurah(number))
+  .filter((surah): surah is NonNullable<typeof surah> => surah !== undefined);
+const lesson = kidSurahs[0];
+const lessonVerse = lesson?.verses[0];
+---
+
+<BaseLayout
+  title="Mode enfant"
+  description="Apprendre le Coran en s'amusant : courtes leçons, étoiles et sourates adaptées aux enfants."
+  canonicalPath="/apprendre/enfant/"
+>
+  <div class="page-head">
+    <div class="container">
+      <h1>Mode enfant</h1>
+      <p>Des leçons courtes, de gros boutons et des étoiles pour progresser.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" style="display: grid; gap: 1rem; max-width: 700px;">
+      <div class="kids-hero">
+        <p class="eyebrow" style="margin: 0;">Ma leçon du jour</p>
+        {lessonVerse && (
+          <>
+            <p class="quran-text quran-text-lg" lang="ar" dir="rtl" style="color: var(--green-900);">
+              {lessonVerse.ar}
+            </p>
+            <p>{lessonVerse.fr}</p>
+            <button
+              class="kids-play"
+              type="button"
+              data-audio-set="ar"
+              data-audio-key={`001001`}
+              data-audio-title="Al-Fatiha · verset 1"
+              aria-label="Écouter la leçon"
+            >
+              ▶
+            </button>
+          </>
+        )}
+      </div>
+
+      <div class="kids-stars-card">
+        <span class="kids-star" aria-hidden="true">★</span>
+        <div>
+          <strong data-kid-stars>0 étoiles</strong>
+          <span>gagnées en apprenant des versets</span>
+        </div>
+      </div>
+
+      <h2 class="list-title" style="margin-top: 0.5rem;">Mes sourates</h2>
+      <div style="display: grid; gap: 0.5rem;">
+        {kidSurahs.map((surah) => (
+          <a class="learning-surah-link" href={`/apprendre/${surah.number}/`} data-kid-surah={surah.number} data-count={surah.verseCount}>
+            <span class="learning-surah-num">{surah.number}</span>
+            <span class="learning-surah-text">
+              <strong>{surah.nameFr}</strong>
+              <small>{surah.verseCount} versets</small>
+            </span>
+            <span class="kids-progress" data-kid-progress>0 / {surah.verseCount}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { loadProgress, surahProgress } from '../../lib/learning-progress';
+  import { bindLearningAudio } from '../../scripts/learning-audio';
+
+  bindLearningAudio();
+  const progress = loadProgress();
+  const memorized = Object.values(progress.verses).filter(
+    (entry) => entry.status === 'memorized',
+  ).length;
+  const stars = document.querySelector<HTMLElement>('[data-kid-stars]');
+  if (stars) stars.textContent = `${Math.min(99, memorized)} étoiles`;
+
+  for (const element of document.querySelectorAll<HTMLElement>('[data-kid-surah]')) {
+    const number = Number(element.dataset.kidSurah);
+    const count = Number(element.dataset.count);
+    const value = surahProgress(progress, number, count);
+    const label = element.querySelector<HTMLElement>('[data-kid-progress]');
+    if (label) label.textContent = `${value.memorized} / ${count}`;
+  }
+</script>

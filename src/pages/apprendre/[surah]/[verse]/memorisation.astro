@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { findVerse } from '../../../../lib/quran-data';
+
+export const prerender = false;
+
+const surahNumber = Number(Astro.params.surah);
+const verseNumber = Number(Astro.params.verse);
+const found = findVerse(surahNumber, verseNumber);
+if (!found) return Astro.redirect('/apprendre/');
+
+const { surah, verse } = found;
+const key = `${String(surah.number).padStart(3, '0')}${String(verse.number).padStart(3, '0')}`;
+---
+
+<BaseLayout
+  title={`Mémorisation - ${surah.nameFr} ${verse.number}`}
+  description="Mode mémorisation d'un verset du Coran : écoute, révélation et auto-évaluation."
+  canonicalPath={`/apprendre/${surah.number}/${verse.number}/memorisation/`}
+  noindex
+>
+  <div class="page-head">
+    <div class="container">
+      <ol class="crumbs">
+        <li><a href="/apprendre/">Apprendre</a></li>
+        <li><a href={`/apprendre/${surah.number}/${verse.number}/`}>{surah.nameFr} · {verse.number}</a></li>
+        <li aria-current="page">Mémorisation</li>
+      </ol>
+      <h1>Mémorisation</h1>
+      <p>Écoutez, récitez de mémoire, puis révélez pour vérifier.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div
+      class="container"
+      data-context
+      data-surah={surah.number}
+      data-verse={verse.number}
+      style="display: grid; gap: 1rem; max-width: 760px;"
+    >
+      <div class="panel verse-study">
+        <div data-placeholder>
+          <p class="muted" style="text-align: center; margin: 0;">
+            Verset masqué. Écoutez-le puis révélez-le quand vous êtes prêt.
+          </p>
+        </div>
+        <div data-revealed-text hidden style="display: grid; gap: 0.75rem;">
+          <p class="quran-text quran-text-lg" lang="ar" dir="rtl">{verse.ar}</p>
+          <div class="verse-study-divider"></div>
+          <p class="verse-translation">{verse.fr}</p>
+        </div>
+      </div>
+
+      <div class="learning-audio-grid">
+        <button class="audio-action" type="button" data-audio-set="ar" data-audio-key={key} data-audio-title={`${surah.nameFr} · ${verse.number}`}>
+          <span aria-hidden="true">▶</span> Arabe
+        </button>
+        <button class="audio-action" type="button" data-audio-set="fr" data-audio-key={key} data-audio-title={`${surah.nameFr} · ${verse.number}`}>
+          <span aria-hidden="true">▶</span> Français
+        </button>
+      </div>
+
+      <button class="btn btn-ghost" type="button" data-reveal>Révéler le verset</button>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" type="button" data-mark="review">À revoir</button>
+        <button class="btn btn-gold" type="button" data-mark="memorized">Je le connais</button>
+      </div>
+
+      <p class="live-note">
+        Auto-évaluation personnelle : aucune note religieuse n’est délivrée.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import {
+    loadProgress,
+    markVerse,
+    saveProgress,
+    type VerseStatus,
+  } from '../../../../lib/learning-progress';
+  import { bindLearningAudio } from '../../../../scripts/learning-audio';
+
+  const context = document.querySelector<HTMLElement>('[data-context]');
+  const surahNumber = Number(context?.dataset.surah ?? 0);
+  const verseNumber = Number(context?.dataset.verse ?? 0);
+  const placeholder = document.querySelector<HTMLElement>('[data-placeholder]');
+  const revealed = document.querySelector<HTMLElement>('[data-revealed-text]');
+  const reveal = document.querySelector<HTMLButtonElement>('[data-reveal]');
+
+  bindLearningAudio();
+
+  let shown = false;
+  const paint = (): void => {
+    if (placeholder) placeholder.hidden = shown;
+    if (revealed) revealed.hidden = !shown;
+    if (reveal) reveal.textContent = shown ? 'Masquer le verset' : 'Révéler le verset';
+  };
+  reveal?.addEventListener('click', () => {
+    shown = !shown;
+    paint();
+  });
+  paint();
+
+  let progress = loadProgress();
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-mark]')) {
+    button.addEventListener('click', () => {
+      progress = markVerse(progress, surahNumber, verseNumber, button.dataset.mark as VerseStatus);
+      saveProgress(progress);
+      button.textContent = 'Enregistré ✓';
+      button.disabled = true;
+    });
+  }
+</script>
