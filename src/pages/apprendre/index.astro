@@ -1,10 +1,15 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { allSurahs, totalVerses } from '../../lib/quran-data';
+import { allSurahs, dailyVerse, totalVerses } from '../../lib/quran-data';
 
 export const prerender = false;
 
 const surahs = allSurahs();
+const total = totalVerses();
+const verseOfDay = dailyVerse();
+const dailyCopy = verseOfDay
+  ? `${verseOfDay.ar}\n\n${verseOfDay.fr}\n\n${verseOfDay.surahNameFr} (${verseOfDay.surah}:${verseOfDay.verse})`
+  : '';
 ---
 
 <BaseLayout
@@ -24,6 +29,50 @@ const surahs = allSurahs();
 
   <section class="section">
     <div class="container" style="display: grid; gap: 1.25rem;">
+
+      {verseOfDay && (
+        <article class="verse-card">
+          <p class="eyebrow" style="margin: 0;">Verset du jour</p>
+          <p class="quran-text quran-text-lg" lang="ar" dir="rtl">{verseOfDay.ar}</p>
+          <p class="verse-translation">{verseOfDay.fr}</p>
+          <p class="verse-reference">
+            {verseOfDay.surahNameFr} · {verseOfDay.surah}:{verseOfDay.verse}
+          </p>
+          <div class="btn-row">
+            <a
+              class="btn btn-gold btn-sm"
+              href={`/apprendre/${verseOfDay.surah}/${verseOfDay.verse}/`}
+            >
+              Ouvrir le verset
+            </a>
+            <button class="btn btn-ghost btn-sm" type="button" data-copy={dailyCopy}>Copier</button>
+            <button
+              class="btn btn-ghost btn-sm"
+              type="button"
+              data-share
+              data-share-title={`Verset du jour · ${verseOfDay.surahNameFr}`}
+              data-share-text={dailyCopy}
+              data-share-url="/apprendre/"
+            >
+              Partager
+            </button>
+          </div>
+        </article>
+      )}
+
+      <div class="panel khatma-card" data-khatma data-total={total}>
+        <div class="section-title" style="margin: 0;">
+          <h2>Suivi du khatma</h2>
+          <span class="learning-progress-text" data-khatma-percent>0 %</span>
+        </div>
+        <div class="learning-track learning-track-lg">
+          <span data-khatma-bar></span>
+        </div>
+        <p class="muted small" style="margin: 0;" data-khatma-summary>
+          0 verset lu sur {total} · {total} restants
+        </p>
+      </div>
+
       <div class="learning-stats">
         <div><strong data-stat="memorized">0</strong><span>versets appris</span></div>
         <div><strong data-stat="surahs">0</strong><span>sourates en cours</span></div>
@@ -42,6 +91,8 @@ const surahs = allSurahs();
       <div class="btn-row">
         <a class="btn btn-ghost btn-sm" href="/apprendre/quiz/">Faire le quiz</a>
         <a class="btn btn-ghost btn-sm" href="/apprendre/enfant/">Mode enfant</a>
+        <a class="btn btn-ghost btn-sm" href="/apprendre/recherche/">Recherche</a>
+        <a class="btn btn-ghost btn-sm" href="/apprendre/portefeuille/">Mon portefeuille</a>
       </div>
 
       <div class="field">
@@ -86,7 +137,10 @@ const surahs = allSurahs();
 </BaseLayout>
 
 <script>
-  import { loadProgress, surahProgress } from '../../lib/learning-progress';
+  import { khatmaStats, loadProgress, surahProgress } from '../../lib/learning-progress';
+  import { bindCopyShare } from '../../scripts/verse-actions';
+
+  bindCopyShare();
 
   const progress = loadProgress();
   const memorized = Object.values(progress.verses).filter(
@@ -103,6 +157,20 @@ const surahs = allSurahs();
   stat('memorized', memorized);
   stat('surahs', surahsTouched);
   stat('streak', progress.streak.count);
+
+  const khatmaCard = document.querySelector<HTMLElement>('[data-khatma]');
+  if (khatmaCard) {
+    const total = Number(khatmaCard.dataset.total ?? 0);
+    const stats = khatmaStats(progress, total);
+    const percent = khatmaCard.querySelector<HTMLElement>('[data-khatma-percent]');
+    const bar = khatmaCard.querySelector<HTMLElement>('[data-khatma-bar]');
+    const summary = khatmaCard.querySelector<HTMLElement>('[data-khatma-summary]');
+    if (percent) percent.textContent = `${stats.percent} %`;
+    if (bar) bar.style.width = `${stats.percent}%`;
+    if (summary) {
+      summary.textContent = `${stats.read} verset${stats.read > 1 ? 's' : ''} lu${stats.read > 1 ? 's' : ''} sur ${total} · ${stats.remaining} restant${stats.remaining > 1 ? 's' : ''}`;
+    }
+  }
 
   for (const row of document.querySelectorAll<HTMLElement>('[data-surah]')) {
     const number = Number(row.dataset.surah);

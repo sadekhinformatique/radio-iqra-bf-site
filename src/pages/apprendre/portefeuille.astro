@@ -1,0 +1,190 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { allSurahs, totalVerses } from '../../lib/quran-data';
+
+export const prerender = false;
+
+const surahs = allSurahs();
+const surahLookup = Object.fromEntries(surahs.map((surah) => [String(surah.number), surah.nameFr]));
+const total = totalVerses();
+---
+
+<BaseLayout
+  title="Mon portefeuille"
+  description="Vos favoris, versets appris, versets à revoir et suivi du khatma, sur votre appareil."
+  canonicalPath="/apprendre/portefeuille/"
+  noindex
+>
+  <div class="page-head">
+    <div class="container">
+      <ol class="crumbs">
+        <li><a href="/apprendre/">Apprendre</a></li>
+        <li aria-current="page">Mon portefeuille</li>
+      </ol>
+      <h1>Mon portefeuille</h1>
+      <p>Favoris, mémorisation, révision et avancement du khatma. Tout reste sur cet appareil.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" style="display: grid; gap: 1.25rem; max-width: 900px;">
+      <div class="learning-stats">
+        <div><strong data-pf-stat="favorites">0</strong><span>favoris</span></div>
+        <div><strong data-pf-stat="memorized">0</strong><span>versets appris</span></div>
+        <div><strong data-pf-stat="review">0</strong><span>à revoir</span></div>
+      </div>
+
+      <div class="panel khatma-card" data-pf-khatma data-total={total}>
+        <div class="section-title" style="margin: 0;">
+          <h2>Suivi du khatma</h2>
+          <span class="learning-progress-text" data-pf-khatma-percent>0 %</span>
+        </div>
+        <div class="learning-track learning-track-lg">
+          <span data-pf-khatma-bar></span>
+        </div>
+        <p class="muted small" style="margin: 0;" data-pf-khatma-summary>
+          0 verset lu sur {total} · {total} restants
+        </p>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-sm" type="button" data-pf-reset-khatma>
+            Réinitialiser le khatma
+          </button>
+        </div>
+      </div>
+
+      <div class="pf-section">
+        <h2 class="list-title">Mes favoris</h2>
+        <ul class="portfolio-list" data-pf-list="favorites"></ul>
+        <p class="empty-result" data-pf-empty="favorites">Aucun favori pour le moment.</p>
+      </div>
+
+      <div class="pf-section">
+        <h2 class="list-title">Versets appris</h2>
+        <ul class="portfolio-list" data-pf-list="memorized"></ul>
+        <p class="empty-result" data-pf-empty="memorized">Aucun verset marqué comme appris.</p>
+      </div>
+
+      <div class="pf-section">
+        <h2 class="list-title">À revoir</h2>
+        <ul class="portfolio-list" data-pf-list="review"></ul>
+        <p class="empty-result" data-pf-empty="review">Aucun verset à revoir.</p>
+      </div>
+
+      <div class="pf-section">
+        <h2 class="list-title">Khatma — derniers versets lus</h2>
+        <ul class="portfolio-list" data-pf-list="khatma"></ul>
+        <p class="empty-result" data-pf-empty="khatma">Aucun verset marqué comme lu.</p>
+      </div>
+
+      <p class="live-note" style="margin: 0;">
+        Ces données sont enregistrées uniquement dans le stockage de votre navigateur.
+      </p>
+    </div>
+  </section>
+
+  <script type="application/json" id="surah-lookup" set:html={JSON.stringify(surahLookup)} />
+</BaseLayout>
+
+<script>
+  import {
+    loadProgress,
+    saveProgress,
+    khatmaStats,
+    type LearningProgress,
+  } from '../../lib/learning-progress';
+
+  const lookupScript = document.querySelector<HTMLScriptElement>('#surah-lookup');
+  const surahLookup: Record<string, string> = lookupScript?.textContent
+    ? (JSON.parse(lookupScript.textContent) as Record<string, string>)
+    : {};
+
+  const parseKey = (key: string): { surah: number; verse: number } | null => {
+    if (key.length < 6) return null;
+    const surah = Number(key.slice(0, 3));
+    const verse = Number(key.slice(3));
+    if (!Number.isInteger(surah) || !Number.isInteger(verse) || surah < 1 || verse < 1) return null;
+    return { surah, verse };
+  };
+
+  const labelFor = (surah: number, verse: number): string =>
+    `${surahLookup[String(surah)] ?? `Sourate ${surah}`} · verset ${verse} (${surah}:${verse})`;
+
+  const renderList = (name: string, keys: string[]): void => {
+    const list = document.querySelector<HTMLUListElement>(`[data-pf-list="${name}"]`);
+    const empty = document.querySelector<HTMLElement>(`[data-pf-empty="${name}"]`);
+    if (!list) return;
+    const items = keys
+      .map((key) => ({ key, parsed: parseKey(key) }))
+      .filter((item): item is { key: string; parsed: { surah: number; verse: number } } => item.parsed !== null)
+      .slice(-100)
+      .reverse();
+    list.replaceChildren(
+      ...items.map(({ parsed }) => {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.className = 'learning-surah-link';
+        link.href = `/apprendre/${parsed.surah}/${parsed.verse}/`;
+        const num = document.createElement('span');
+        num.className = 'learning-surah-num';
+        num.textContent = `${parsed.surah}:${parsed.verse}`;
+        const text = document.createElement('span');
+        text.className = 'learning-surah-text';
+        const strong = document.createElement('strong');
+        strong.textContent = labelFor(parsed.surah, parsed.verse);
+        const small = document.createElement('small');
+        small.textContent = 'Ouvrir le verset';
+        text.append(strong, small);
+        link.append(num, text);
+        li.append(link);
+        return li;
+      }),
+    );
+    if (empty) empty.hidden = items.length > 0;
+  };
+
+  let progress: LearningProgress = loadProgress();
+  const khatmaCard = document.querySelector<HTMLElement>('[data-pf-khatma]');
+  const total = Number(khatmaCard?.dataset.total ?? 0);
+
+  const setStat = (name: string, value: number): void => {
+    const element = document.querySelector<HTMLElement>(`[data-pf-stat="${name}"]`);
+    if (element) element.textContent = String(value);
+  };
+
+  const paint = (): void => {
+    const memorizedKeys = Object.entries(progress.verses)
+      .filter(([, entry]) => entry.status === 'memorized')
+      .map(([key]) => key)
+      .sort();
+    const reviewKeys = Object.entries(progress.verses)
+      .filter(([, entry]) => entry.status === 'review' || entry.status === 'learning')
+      .map(([key]) => key)
+      .sort();
+    setStat('favorites', progress.favorites.length);
+    setStat('memorized', memorizedKeys.length);
+    setStat('review', reviewKeys.length);
+    renderList('favorites', progress.favorites);
+    renderList('memorized', memorizedKeys);
+    renderList('review', reviewKeys);
+    renderList('khatma', progress.khatmaRead);
+
+    const stats = khatmaStats(progress, total);
+    const percent = document.querySelector<HTMLElement>('[data-pf-khatma-percent]');
+    const bar = document.querySelector<HTMLElement>('[data-pf-khatma-bar]');
+    const summary = document.querySelector<HTMLElement>('[data-pf-khatma-summary]');
+    if (percent) percent.textContent = `${stats.percent} %`;
+    if (bar) bar.style.width = `${stats.percent}%`;
+    if (summary) {
+      summary.textContent = `${stats.read} verset${stats.read > 1 ? 's' : ''} lu${stats.read > 1 ? 's' : ''} sur ${total} · ${stats.remaining} restant${stats.remaining > 1 ? 's' : ''}`;
+    }
+  };
+
+  document.querySelector<HTMLButtonElement>('[data-pf-reset-khatma]')?.addEventListener('click', () => {
+    if (!window.confirm('Effacer le suivi du khatma sur cet appareil ?')) return;
+    progress = { ...progress, khatmaRead: [] };
+    saveProgress(progress);
+    paint();
+  });
+
+  paint();
+</script>

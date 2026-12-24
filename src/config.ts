@@ -39,6 +39,7 @@ export const NAV_PRIMARY = [
 export const NAV_SECONDARY = [
   { href: '/actualites/', label: 'Actualités' },
   { href: '/apprendre/', label: 'Apprentissage' },
+  { href: '/tafsir/', label: 'Tafsir' },
   { href: '/a-propos/', label: 'À propos' },
   { href: '/contact/', label: 'Contact' },
 ] as const;

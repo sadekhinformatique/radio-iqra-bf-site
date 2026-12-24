@@ -1,7 +1,7 @@
 # build output
 dist/
 # contenu éditable local (volume Fly.io en production)
-data/
+/data/
 # generated types
 .astro/
 

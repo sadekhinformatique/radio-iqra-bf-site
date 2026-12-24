@@ -1,0 +1,133 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { allSurahs, allVerseEntries } from '../../lib/quran-data';
+
+export const prerender = false;
+
+const query = (Astro.url.searchParams.get('q') ?? '').trim();
+const surahs = allSurahs();
+const surahNames = new Map(surahs.map((surah) => [surah.number, surah.nameFr]));
+
+function normalizeLatin(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[’']/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function normalizeArabic(value: string): string {
+  return value
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+    .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A')
+    .replace(/\u0629/g, '\u0647')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isArabic(term: string): boolean {
+  return /[\u0600-\u06FF]/.test(term);
+}
+
+const terms = query
+  .split(/\s+/)
+  .map((term) => term.trim())
+  .filter((term) => term.length > 0)
+  .map((term) => ({ raw: term, normalized: isArabic(term) ? normalizeArabic(term) : normalizeLatin(term) }));
+
+const allMatches = query.length === 0
+  ? []
+  : allVerseEntries().filter((entry) => {
+      const surahName = surahNames.get(entry.surah) ?? '';
+      const latinHaystack = normalizeLatin(`${entry.fr} ${surahName} ${entry.surah}`);
+      const arabicHaystack = normalizeArabic(entry.ar);
+      return terms.every((term) => {
+        if (term.normalized.length === 0) return true;
+        return isArabic(term.raw)
+          ? arabicHaystack.includes(term.normalized)
+          : latinHaystack.includes(term.normalized);
+      });
+    });
+
+const matches = allMatches.slice(0, 60);
+const suggestions = ['miséricorde', 'patience', 'الرحمن', 'العلم'];
+---
+
+<BaseLayout
+  title="Recherche dans le Coran"
+  description="Rechercher un mot ou une expression dans les versets du Coran, en arabe ou en français."
+  canonicalPath="/apprendre/recherche/"
+>
+  <div class="page-head">
+    <div class="container">
+      <ol class="crumbs">
+        <li><a href="/apprendre/">Apprendre</a></li>
+        <li aria-current="page">Recherche</li>
+      </ol>
+      <h1>Recherche dans le Coran</h1>
+      <p>Rechercher un mot ou une expression en arabe ou en français, avec ou sans voyelles.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" style="display: grid; gap: 1rem; max-width: 860px;">
+      <form method="get" action="/apprendre/recherche/" class="field">
+        <label for="quran-search">Que cherchez-vous ?</label>
+        <div class="btn-row" style="flex-wrap: nowrap;">
+          <input
+            id="quran-search"
+            name="q"
+            class="search-input"
+            type="search"
+            value={query}
+            placeholder="miséricorde, patience, الرحمن…"
+            autocomplete="off"
+            autofocus
+          />
+          <button class="btn btn-sm" type="submit">Rechercher</button>
+        </div>
+      </form>
+
+      <div class="chips" role="group" aria-label="Exemples de recherche">
+        {suggestions.map((suggestion) => (
+          <a
+            class="chip"
+            href={`/apprendre/recherche/?q=${encodeURIComponent(suggestion)}`}
+            style="display: inline-flex; align-items: center; text-decoration: none;"
+          >
+            {suggestion}
+          </a>
+        ))}
+      </div>
+
+      {query.length === 0 ? (
+        <p class="muted">Saisissez un mot pour chercher dans les versets.</p>
+      ) : matches.length === 0 ? (
+        <p class="empty-result">Aucun verset trouvé pour « {query} ».</p>
+      ) : (
+        <>
+          <p class="result-count" aria-live="polite">
+            {allMatches.length} verset{allMatches.length > 1 ? 's' : ''} trouvé{allMatches.length > 1 ? 's' : ''}
+            {allMatches.length > matches.length ? ` (affichage des ${matches.length} premiers)` : ''}
+          </p>
+          <ul class="verse-result-list">
+            {matches.map((entry) => (
+              <li class="panel verse-result">
+                <div class="verse-result-head">
+                  <a class="link-arrow" href={`/apprendre/${entry.surah}/${entry.verse}/`}>
+                    {surahNames.get(entry.surah) ?? `Sourate ${entry.surah}`} · {entry.surah}:{entry.verse}
+                  </a>
+                </div>
+                <p class="quran-text" lang="ar" dir="rtl">{entry.ar}</p>
+                <p class="verse-translation">{entry.fr}</p>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  </section>
+</BaseLayout>

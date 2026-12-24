@@ -110,3 +110,36 @@ export function allVerseEntries(): { surah: number; verse: number; ar: string; f
     })),
   );
 }
+
+export interface DailyVerseEntry {
+  surah: number;
+  verse: number;
+  surahNameFr: string;
+  surahNameAr: string;
+  ar: string;
+  fr: string;
+}
+
+/** Verset du jour, choisi de façon déterministe à partir de la date (UTC). */
+export function dailyVerse(date: Date = new Date()): DailyVerseEntry | null {
+  const pool = allVerseEntries().filter(
+    (entry) =>
+      entry.ar.trim().length > 0 &&
+      entry.fr.trim().length >= 20 &&
+      entry.fr.trim().length <= 320,
+  );
+  if (pool.length === 0) return null;
+  const day = Math.floor(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / 86_400_000,
+  );
+  const entry = pool[((day % pool.length) + pool.length) % pool.length];
+  const surah = findSurah(entry.surah);
+  return {
+    surah: entry.surah,
+    verse: entry.verse,
+    surahNameFr: surah?.nameFr ?? `Sourate ${entry.surah}`,
+    surahNameAr: surah?.nameAr ?? '',
+    ar: entry.ar,
+    fr: entry.fr,
+  };
+}

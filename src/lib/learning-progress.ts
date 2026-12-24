@@ -19,6 +19,8 @@ export interface LearningProgress {
   lastPosition: { surah: number; verse: number } | null;
   quiz: { correct: number; total: number };
   streak: { day: string; count: number };
+  /** Versets marqués comme lus pour le suivi du khatma (lecture complète du Coran). */
+  khatmaRead: string[];
 }
 
 export function createDefaultProgress(): LearningProgress {
@@ -28,6 +30,7 @@ export function createDefaultProgress(): LearningProgress {
     lastPosition: null,
     quiz: { correct: 0, total: 0 },
     streak: { day: '', count: 0 },
+    khatmaRead: [],
   };
 }
 
@@ -56,6 +59,9 @@ export function parseProgress(raw: string | null): LearningProgress {
     }
     return {
       verses,
+      khatmaRead: Array.isArray(value.khatmaRead)
+        ? value.khatmaRead.filter((item): item is string => typeof item === 'string')
+        : [],
       favorites: Array.isArray(value.favorites)
         ? value.favorites.filter((item): item is string => typeof item === 'string')
         : [],
@@ -193,4 +199,39 @@ export function statusLabel(status: VerseStatus | undefined): string {
   if (status === 'review') return 'À revoir';
   if (status === 'learning') return 'En cours';
   return 'Non commencé';
+}
+
+export function isKhatmaRead(
+  progress: LearningProgress,
+  surah: number,
+  verse: number,
+): boolean {
+  return progress.khatmaRead.includes(verseKey(surah, verse));
+}
+
+/** Ajoute ou retire un verset de la lecture du khatma. */
+export function toggleKhatmaRead(
+  progress: LearningProgress,
+  surah: number,
+  verse: number,
+): LearningProgress {
+  const key = verseKey(surah, verse);
+  const has = progress.khatmaRead.includes(key);
+  const khatmaRead = has
+    ? progress.khatmaRead.filter((item) => item !== key)
+    : [...progress.khatmaRead, key];
+  const next = { ...progress, khatmaRead };
+  return has ? next : withActivity(next);
+}
+
+export function khatmaStats(
+  progress: LearningProgress,
+  totalVerses: number,
+): { read: number; remaining: number; percent: number } {
+  const read = progress.khatmaRead.length;
+  return {
+    read,
+    remaining: Math.max(0, totalVerses - read),
+    percent: totalVerses === 0 ? 0 : Math.round((read / totalVerses) * 100),
+  };
 }
