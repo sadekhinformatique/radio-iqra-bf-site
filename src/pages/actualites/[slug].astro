@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { announcementSlug, readPublishedAnnouncements } from '../../lib/content';
+import {
+  announcementExcerpt,
+  announcementHref,
+  announcementHtml,
+  announcementText,
+  attachmentKind,
+  formatAnnouncementDate,
+  readableSize,
+} from '../../lib/announcements';
+import { SITE } from '../../config';
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+const announcements = await readPublishedAnnouncements();
+const announcement = announcements.find((item) => announcementSlug(item) === slug);
+const notFound = !announcement;
+
+if (notFound) {
+  Astro.response.status = 404;
+}
+
+const html = announcement ? announcementHtml(announcement) : '';
+const text = announcement ? announcementText(announcement) : '';
+const excerpt = announcement ? announcementExcerpt(announcement, 200) : '';
+const url = announcement
+  ? new URL(announcementHref(announcement), SITE.url).toString()
+  : new URL('/actualites/', SITE.url).toString();
+const others = announcement
+  ? announcements.filter((item) => item.id !== announcement.id).slice(0, 2)
+  : [];
+---
+
+<BaseLayout
+  title={announcement?.title ?? 'Annonce introuvable'}
+  description={excerpt || 'Annonce introuvable.'}
+  canonicalPath={announcement ? announcementHref(announcement) : '/actualites/'}
+  ogType="article"
+  ogImage={announcement?.cover ?? undefined}
+  noindex={notFound}
+>
+  {notFound ? (
+    <section class="section">
+      <div class="container">
+        <div class="notice">
+          <strong>Annonce introuvable</strong>
+          <p>Cette annonce n'existe pas ou n'est plus publiée.</p>
+          <p><a href="/actualites/">Retour aux actualités</a></p>
+        </div>
+      </div>
+    </section>
+  ) : (
+    <article class="section article-wrap">
+      <div class="container article-container">
+        <nav aria-label="Fil d'ariane">
+          <ol class="crumbs">
+            <li><a href="/">Accueil</a></li>
+            <li><a href="/actualites/">Actualités</a></li>
+          </ol>
+        </nav>
+
+        <header class="article-head">
+          <p class="kicker">
+            {announcement!.category && <span>{announcement!.category}</span>}
+            <span class="date">{formatAnnouncementDate(announcement!.createdAt)}</span>
+          </p>
+          <h1>{announcement!.title}</h1>
+          {excerpt && <p class="lead">{excerpt}</p>}
+        </header>
+
+        {announcement!.cover && (
+          <figure class="article-cover">
+            <img
+              src={announcement!.cover}
+              alt=""
+              width="1600"
+              height="900"
+              loading="eager"
+              decoding="async"
+            />
+            <figcaption class="credit">Photo : RADIO IQRA BF</figcaption>
+          </figure>
+        )}
+
+        {html ? (
+          <div class="prose article-body" set:html={html} />
+        ) : (
+          <div class="prose article-body" style="white-space: pre-line;">{text}</div>
+        )}
+
+        {announcement!.attachments.length > 0 && (
+          <section class="article-files" aria-label="Pièces jointes">
+            <h2>Fichiers à télécharger</h2>
+            {announcement!.attachments.map((attachment) => (
+              <a class="attach" href={`/media/${attachment.file}`}>
+                <span class="attach-ico" aria-hidden="true">{attachmentKind(attachment.name)}</span>
+                <span class="attach-body">
+                  <b>{attachment.name}</b>
+                  <small>
+                    {attachmentKind(attachment.name)} · {readableSize(attachment.size)}
+                  </small>
+                </span>
+                <span class="attach-dl">Télécharger ↓</span>
+              </a>
+            ))}
+          </section>
+        )}
+
+        <div class="article-share">
+          <b>Partager</b>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(announcement!.title)}%20${encodeURIComponent(url)}`}
+            target="_blank"
+            rel="noopener"
+          >
+            WhatsApp
+          </a>
+          <a
+            href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
+            target="_blank"
+            rel="noopener"
+          >
+            Facebook
+          </a>
+          <a href="/actualites/">Toutes les annonces</a>
+        </div>
+
+        {others.length > 0 && (
+          <section class="article-more" aria-label="Autres annonces">
+            <h2>Autres annonces</h2>
+            <div class="news-grid news-grid-cards">
+              {others.map((item) => (
+                <a class="news-card" href={announcementHref(item)}>
+                  <div class="news-card-shot">
+                    {item.thumb ? (
+                      <img src={item.thumb} alt="" width="480" height="270" loading="lazy" />
+                    ) : (
+                      <span class="news-thumb-empty" aria-hidden="true">IQ</span>
+                    )}
+                  </div>
+                  <div class="news-card-text">
+                    <p class="kicker">
+                      {item.category && <span>{item.category}</span>}
+                      <span class="date">{formatAnnouncementDate(item.createdAt)}</span>
+                    </p>
+                    <h2>{item.title}</h2>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </article>
+  )}
+</BaseLayout>

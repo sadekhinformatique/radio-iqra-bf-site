@@ -1,16 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { readPublishedAnnouncements } from '../lib/content';
+import {
+  announcementExcerpt,
+  announcementHref,
+  attachmentKind,
+  formatAnnouncementDate,
+} from '../lib/announcements';
 
 export const prerender = false;
 
 const announcements = await readPublishedAnnouncements();
-
-function formatDate(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-}
+const [lead, ...rest] = announcements;
 ---
 
 <BaseLayout
@@ -33,15 +34,76 @@ function formatDate(value: string): string {
           <p>Les prochaines annonces de la radio apparaîtront ici.</p>
         </div>
       ) : (
-        <div class="news-grid">
-          {announcements.map((announcement) => (
-            <article class="panel">
-              <p class="eyebrow">{formatDate(announcement.createdAt)}</p>
-              <h2>{announcement.title}</h2>
-              <p style="white-space: pre-line; color: var(--muted);">{announcement.body}</p>
-            </article>
-          ))}
-        </div>
+        <>
+          {lead && (
+            <a class="news-featured" href={announcementHref(lead)}>
+              <div class="news-featured-shot">
+                {lead.thumb ? (
+                  <img
+                    src={lead.thumb}
+                    srcset={lead.cover ? `${lead.thumb} 480w, ${lead.cover} 1600w` : undefined}
+                    sizes="(min-width: 900px) 46vw, 100vw"
+                    alt=""
+                    width="1600"
+                    height="900"
+                    loading="eager"
+                    decoding="async"
+                  />
+                ) : (
+                  <span class="news-thumb-empty" aria-hidden="true">IQ</span>
+                )}
+                <span class="news-pin">À la une</span>
+              </div>
+              <div class="news-featured-text">
+                <p class="kicker">
+                  {lead.category && <span>{lead.category}</span>}
+                  <span class="date">{formatAnnouncementDate(lead.createdAt)}</span>
+                </p>
+                <h2>{lead.title}</h2>
+                <p>{announcementExcerpt(lead, 220)}</p>
+                <span class="link-arrow">Lire l'annonce <span aria-hidden="true">→</span></span>
+              </div>
+            </a>
+          )}
+
+          {rest.length > 0 && (
+            <div class="news-grid news-grid-cards">
+              {rest.map((announcement) => (
+                <a class="news-card" href={announcementHref(announcement)}>
+                  <div class="news-card-shot">
+                    {announcement.thumb ? (
+                      <img
+                        src={announcement.thumb}
+                        alt=""
+                        width="480"
+                        height="270"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <span class="news-thumb-empty" aria-hidden="true">IQ</span>
+                    )}
+                  </div>
+                  <div class="news-card-text">
+                    <p class="kicker">
+                      {announcement.category && <span>{announcement.category}</span>}
+                      <span class="date">{formatAnnouncementDate(announcement.createdAt)}</span>
+                    </p>
+                    <h2>{announcement.title}</h2>
+                    <p>{announcementExcerpt(announcement, 140)}</p>
+                    {announcement.attachments.length > 0 && (
+                      <span class="filechip">
+                        <span aria-hidden="true">📎</span>
+                        {announcement.attachments[0].name}
+                        <span class="muted">({attachmentKind(announcement.attachments[0].name)})</span>
+                      </span>
+                    )}
+                  </div>
+                </a>
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   </section>

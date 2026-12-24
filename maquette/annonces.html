@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maquette · Annonces — RADIO IQRA BF</title>
+    <style>
+      :root {
+        --green-950: #041f1a;
+        --green-900: #073d32;
+        --green-800: #0b4a3c;
+        --green-700: #135b49;
+        --gold: #c9a44c;
+        --gold-soft: #ffefd2;
+        --ink: #101c19;
+        --muted: #3d4946;
+        --surface: #f5f4ef;
+        --card: #ffffff;
+        --line: #dce4e0;
+        --line-strong: #6d7a76;
+        --shadow: 0 10px 30px rgba(16, 28, 25, 0.08);
+        --font-ui: 'PT Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --font-display: Georgia, 'Crimson Pro', serif;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #e9ebe6;
+        color: var(--ink);
+        font-family: var(--font-ui);
+        line-height: 1.55;
+      }
+      .doc { width: min(1240px, 100% - 2rem); margin: 0 auto; padding: 2rem 0 4rem; }
+      .doc-head {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;
+        padding: 1rem 1.25rem; margin-bottom: 2rem;
+        border-radius: 16px; background: var(--green-900); color: #f5f4ef;
+      }
+      .doc-head .logo {
+        display: grid; place-items: center; width: 46px; height: 46px;
+        border-radius: 50%; background: var(--gold); color: #251a00; font-weight: 700;
+      }
+      .doc-head h1 { margin: 0; font-size: 1.1rem; }
+      .doc-head p { margin: 0; font-size: 0.85rem; opacity: 0.8; }
+      .doc-head .badge {
+        margin-inline-start: auto; padding: 0.25rem 0.7rem; border-radius: 999px;
+        background: rgba(201, 164, 76, 0.25); font-size: 0.75rem; font-weight: 700;
+        letter-spacing: 0.06em; text-transform: uppercase;
+      }
+      .step { display: flex; align-items: baseline; gap: 0.6rem; margin: 2.5rem 0 0.75rem; }
+      .step span {
+        display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+        background: var(--green-900); color: #fff; font-size: 0.8rem; font-weight: 700;
+      }
+      .step h2 { margin: 0; font-size: 1rem; letter-spacing: 0.02em; text-transform: uppercase; }
+
+      .frame {
+        overflow: hidden; border: 1px solid #cfd6d1; border-radius: 18px;
+        background: var(--surface); box-shadow: 0 18px 44px rgba(4, 31, 26, 0.12);
+      }
+      .frame-bar {
+        display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.85rem;
+        border-bottom: 1px solid var(--line); background: #fff; font-size: 0.78rem; color: var(--muted);
+      }
+      .frame-bar i { width: 10px; height: 10px; border-radius: 50%; background: #d5dbd7; }
+      .frame-bar .url {
+        margin-inline-start: 0.6rem; padding: 0.2rem 0.7rem; border-radius: 999px;
+        background: var(--surface); font-family: ui-monospace, monospace; font-size: 0.75rem;
+      }
+
+      /* ---------- Admin ---------- */
+      .admin-head {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+        padding: 0.6rem 1rem; background: var(--green-900); color: #f5f4ef;
+      }
+      .admin-head strong { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+      .admin-head .dot { width: 26px; height: 26px; border-radius: 50%; background: var(--gold); }
+      .nav { display: flex; flex-wrap: wrap; gap: 0.2rem; margin-inline-start: auto; }
+      .nav span {
+        padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 0.78rem; opacity: 0.85;
+      }
+      .nav span.on { background: rgba(201, 164, 76, 0.25); opacity: 1; font-weight: 700; }
+      .admin-body { padding: 1.25rem; }
+      .admin-title { margin: 0 0 0.2rem; font-size: 1.3rem; }
+      .admin-sub { margin: 0 0 1.1rem; font-size: 0.85rem; color: var(--muted); }
+      .admin-cols { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) 290px; }
+      .card {
+        padding: 1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card);
+      }
+      .card h3 { margin: 0 0 0.6rem; font-size: 0.9rem; }
+      .field { display: grid; gap: 0.3rem; margin-bottom: 0.9rem; }
+      .field label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+      .input {
+        padding: 0.55rem 0.75rem; border: 1px solid var(--line-strong); border-radius: 8px;
+        background: #fff; font-size: 0.95rem;
+      }
+      .input.title { font-size: 1.15rem; font-weight: 700; }
+      .editor { border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; background: #fff; }
+      .toolbar {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem;
+        padding: 0.35rem; border-bottom: 1px solid var(--line); background: #fafaf7;
+      }
+      .toolbar button {
+        min-width: 32px; height: 32px; padding: 0 0.4rem; border: 0; border-radius: 6px;
+        background: transparent; font: inherit; font-size: 0.85rem; cursor: pointer; color: var(--ink);
+      }
+      .toolbar button:hover { background: #e8ece8; }
+      .toolbar button.acting { background: var(--green-900); color: #fff; }
+      .toolbar .sep { width: 1px; height: 20px; margin: 0 0.25rem; background: var(--line); }
+      .toolbar .grp { font-size: 0.7rem; font-weight: 700; color: var(--muted); padding: 0 0.3rem; }
+      .canvas { padding: 1rem 1.1rem; font-size: 0.95rem; }
+      .canvas .intro { font-size: 1.02rem; color: var(--muted); }
+      .canvas p { margin: 0 0 0.85rem; }
+      .canvas h2 { margin: 1.1rem 0 0.5rem; font-size: 1.15rem; }
+      .canvas ul { margin: 0 0 0.9rem; padding-inline-start: 1.2rem; }
+      .canvas blockquote {
+        margin: 0 0 0.9rem; padding: 0.5rem 0 0.5rem 0.9rem;
+        border-inline-start: 3px solid var(--gold); color: var(--muted); font-style: italic;
+      }
+      .canvas img { width: 100%; border-radius: 10px; display: block; margin: 0.4rem 0 0.3rem; }
+      .canvas figcaption { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.9rem; }
+      .placeholder { color: #9aa5a0; }
+
+      .cover {
+        position: relative; overflow: hidden; border-radius: 10px; border: 1px solid var(--line);
+        aspect-ratio: 16 / 9; background: #eceee9;
+      }
+      .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .cover .badge-size {
+        position: absolute; bottom: 6px; left: 6px; padding: 0.1rem 0.45rem; border-radius: 999px;
+        background: rgba(4, 31, 26, 0.8); color: #fff; font-size: 0.68rem;
+      }
+      .hint { margin: 0.5rem 0 0; font-size: 0.72rem; color: var(--muted); line-height: 1.4; }
+      .hint strong { color: var(--green-700); }
+      .drop {
+        margin-top: 0.5rem; padding: 0.6rem; border: 1px dashed var(--line-strong); border-radius: 10px;
+        font-size: 0.75rem; text-align: center; color: var(--muted); background: #fafaf7;
+      }
+      .file-row {
+        display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.5rem;
+        border: 1px solid var(--line); border-radius: 8px; font-size: 0.78rem;
+      }
+      .file-row + .file-row { margin-top: 0.35rem; }
+      .file-row .ico {
+        display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px;
+        background: var(--gold-soft); font-size: 0.62rem; font-weight: 700; color: #6b5200;
+      }
+      .file-row .rm { margin-inline-start: auto; color: var(--muted); font-size: 0.95rem; }
+      .publish-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+        min-height: 38px; padding: 0 0.9rem; border: 1px solid transparent; border-radius: 999px;
+        font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      }
+      .btn-main { background: var(--green-900); color: #fff; }
+      .btn-gold { background: var(--gold); color: #251a00; }
+      .btn-ghost { border-color: var(--line-strong); background: transparent; color: var(--ink); }
+      .state { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+      .state .tag {
+        padding: 0.1rem 0.5rem; border-radius: 999px; background: rgba(201, 164, 76, 0.25);
+        font-size: 0.72rem; font-weight: 700; color: #4a3a05;
+      }
+      .rows { margin-top: 1rem; display: grid; gap: 0.5rem; }
+      .row {
+        display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 0.7rem;
+        padding: 0.5rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+      }
+      .row .thumb { width: 64px; height: 44px; border-radius: 8px; overflow: hidden; background: #dfe4df; }
+      .row .thumb img { width: 100%; height: 100%; object-fit: cover; }
+      .row h4 { margin: 0; font-size: 0.86rem; }
+      .row .meta { display: flex; gap: 0.5rem; align-items: center; font-size: 0.72rem; color: var(--muted); }
+      .row .tag { padding: 0.05rem 0.45rem; border-radius: 999px; background: rgba(201, 164, 76, 0.25); font-weight: 700; }
+      .row .tag.off { background: #e4e7e2; color: var(--muted); }
+      .row .acts { display: flex; gap: 0.3rem; }
+      .icon-btn {
+        width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--line);
+        border-radius: 8px; background: #fff; font-size: 0.8rem;
+      }
+
+      /* ---------- Site public ---------- */
+      .site { background: #fff; }
+      .site-head {
+        display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 1.4rem;
+        background: var(--green-950); color: #f5f4ef;
+      }
+      .site-head .mark {
+        display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+        background: var(--gold); color: #251a00; font-weight: 700; font-size: 0.75rem;
+      }
+      .site-head b { font-size: 0.9rem; }
+      .site-head .menu { display: flex; gap: 0.9rem; margin-inline-start: auto; font-size: 0.78rem; opacity: 0.85; }
+      .site-head .menu .on { color: var(--gold); opacity: 1; font-weight: 700; }
+      .page-head {
+        padding: 2rem 1.4rem 1.6rem; color: #f5f4ef;
+        background: linear-gradient(150deg, #041f1a, #073d32 65%, #0b4a3c);
+      }
+      .page-head .eyebrow { margin: 0 0 0.3rem; color: var(--gold); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; }
+      .page-head h1 { margin: 0 0 0.4rem; font-family: var(--font-display); font-size: 2rem; }
+      .page-head p { margin: 0; font-size: 0.88rem; opacity: 0.82; }
+      .site-body { padding: 1.5rem 1.4rem 2rem; }
+      .featured {
+        display: grid; grid-template-columns: 1.15fr 1fr; gap: 0; overflow: hidden;
+        border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: var(--shadow);
+      }
+      .featured .shot { position: relative; min-height: 250px; }
+      .featured .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .featured .shot .pin {
+        position: absolute; top: 0.8rem; left: 0.8rem; padding: 0.15rem 0.6rem; border-radius: 999px;
+        background: var(--gold); color: #251a00; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .featured .txt { padding: 1.3rem 1.4rem; }
+      .kicker { margin: 0 0 0.4rem; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green-700); font-weight: 700; }
+      .featured h2 { margin: 0 0 0.5rem; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.25; }
+      .featured p { margin: 0 0 0.9rem; color: var(--muted); font-size: 0.9rem; }
+      .cta { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--green-900); font-weight: 700; font-size: 0.85rem; text-decoration: none; border-bottom: 2px solid var(--gold); padding-bottom: 2px; }
+      .grid-news { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1rem; align-items: start; }
+      .news-card .shot.empty {
+        display: grid; place-items: center; aspect-ratio: 16 / 9;
+        background: linear-gradient(150deg, #041f1a, #0b4a3c 70%);
+      }
+      .news-card .shot.empty span {
+        display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%;
+        background: var(--gold); color: #251a00; font-weight: 700;
+      }
+      .news-card {
+        overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--card);
+        box-shadow: var(--shadow);
+      }
+      .news-card .shot { aspect-ratio: 16 / 9; background: #dfe4df; }
+      .news-card .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .news-card .txt { padding: 0.9rem 1rem 1.1rem; }
+      .news-card h3 { margin: 0 0 0.4rem; font-family: var(--font-display); font-size: 1.1rem; }
+      .news-card p { margin: 0 0 0.6rem; font-size: 0.85rem; color: var(--muted); }
+      .news-card .filechip {
+        display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.6rem;
+        border-radius: 999px; background: var(--gold-soft); color: #6b5200; font-size: 0.72rem; font-weight: 700;
+      }
+      .date { font-size: 0.74rem; color: var(--muted); }
+
+      /* ---------- Article ---------- */
+      .article { width: min(760px, 100% - 0); margin: 0 auto; padding: 1.8rem 1.4rem 2.4rem; }
+      .article .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+      .article .tags span { padding: 0.12rem 0.55rem; border-radius: 999px; background: rgba(201, 164, 76, 0.22); font-size: 0.72rem; font-weight: 700; }
+      .article h1 { margin: 0 0 0.6rem; font-family: var(--font-display); font-size: 2rem; line-height: 1.2; }
+      .article .lead { margin: 0 0 1.1rem; font-size: 1.02rem; color: var(--muted); }
+      .article .cover-shot { margin: 0 0 0.4rem; }
+      .article .cover-shot img { width: 100%; border-radius: 16px; display: block; }
+      .article .credit { margin: 0 0 1.3rem; font-size: 0.72rem; color: var(--muted); }
+      .prose { font-size: 1rem; }
+      .prose p { margin: 0 0 1rem; }
+      .prose h2 { margin: 1.4rem 0 0.6rem; font-family: var(--font-display); font-size: 1.3rem; }
+      .prose ul { margin: 0 0 1rem; padding-inline-start: 1.2rem; }
+      .prose li { margin-bottom: 0.3rem; }
+      .prose blockquote {
+        margin: 0 0 1rem; padding: 0.7rem 1rem; border-inline-start: 4px solid var(--gold);
+        border-radius: 0 10px 10px 0; background: #faf8f1; color: var(--muted); font-style: italic;
+      }
+      .prose strong { color: var(--green-900); }
+      .attach {
+        display: flex; align-items: center; gap: 0.6rem; margin: 1.3rem 0; padding: 0.7rem 0.9rem;
+        border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+      }
+      .attach .ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--gold-soft); font-size: 0.65rem; font-weight: 700; color: #6b5200; }
+      .attach b { display: block; font-size: 0.85rem; }
+      .attach small { color: var(--muted); font-size: 0.72rem; }
+      .attach .dl { margin-inline-start: auto; font-size: 0.78rem; font-weight: 700; color: var(--green-900); }
+      .share { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+      .share b { align-self: center; font-size: 0.8rem; }
+      .share span { padding: 0.35rem 0.8rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.78rem; }
+
+      .notes {
+        margin-top: 2rem; padding: 1rem 1.25rem; border-radius: 14px; border: 1px solid #cfd6d1;
+        background: #fff; font-size: 0.86rem;
+      }
+      .notes h2 { margin: 0 0 0.6rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.06em; }
+      .notes ul { margin: 0; padding-inline-start: 1.2rem; color: var(--muted); }
+      .notes li { margin-bottom: 0.35rem; }
+      .notes code { background: var(--surface); padding: 0.05rem 0.35rem; border-radius: 5px; font-size: 0.8rem; }
+      @media (max-width: 900px) {
+        .admin-cols, .featured, .grid-news { grid-template-columns: minmax(0, 1fr); }
+      }
+
+      /* ---------- Bloc téléphone 390 px ---------- */
+      .mobiles { display: flex; flex-wrap: wrap; gap: 1.6rem; align-items: flex-start; }
+      .mob { display: grid; gap: 0.5rem; min-width: 0; }
+      .mob-label {
+        margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em;
+        text-transform: uppercase; color: var(--green-900);
+      }
+      .mob-label small { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); }
+      .phone {
+        width: 390px; max-width: 100%; height: 760px; overflow: auto; overscroll-behavior: contain;
+        border: 10px solid #10201b; border-radius: 34px; background: #fff;
+        box-shadow: 0 18px 44px rgba(4, 31, 26, 0.18);
+        container-type: inline-size;
+      }
+      .phone .frame { border: 0; border-radius: 0; box-shadow: none; min-height: 100%; }
+      .phone .frame-bar { position: sticky; top: 0; z-index: 5; }
+      .phone .frame-bar .url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+      /* Règles appliquées quand la largeur du cadre descend à 390 px */
+      @container (max-width: 520px) {
+        .admin-cols, .featured, .grid-news { grid-template-columns: minmax(0, 1fr); }
+        .admin-head { padding: 0.55rem 0.8rem; gap: 0.5rem 0.7rem; }
+        .admin-head strong { font-size: 0.85rem; }
+        .nav {
+          flex-wrap: nowrap; overflow-x: auto; width: 100%; margin-inline-start: 0; gap: 0.15rem;
+          scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 90%, transparent);
+          mask-image: linear-gradient(to right, #000 90%, transparent);
+        }
+        .nav::-webkit-scrollbar { display: none; }
+        .nav span { flex: 0 0 auto; white-space: nowrap; padding: 0.3rem 0.6rem; }
+        .admin-body { padding: 0.9rem 0.8rem 1.4rem; }
+        .admin-title { font-size: 1.15rem; }
+        .admin-sub { font-size: 0.8rem; }
+        .card { padding: 0.85rem; }
+        .input { font-size: 0.92rem; }
+        .input.title { font-size: 1.02rem; }
+        .toolbar { flex-wrap: wrap; gap: 0.1rem 0; }
+        .toolbar button { min-width: 30px; height: 30px; padding: 0 0.32rem; font-size: 0.8rem; }
+        .toolbar .sep { display: none; }
+        .toolbar .grp { display: none; }
+        .canvas { padding: 0.85rem 0.9rem; font-size: 0.93rem; }
+        .canvas h2 { font-size: 1.05rem; }
+        .row { grid-template-columns: 52px minmax(0, 1fr); align-items: start; gap: 0.55rem; }
+        .row .thumb { width: 52px; height: 38px; }
+        .row h4 { font-size: 0.82rem; }
+        .row .meta { flex-wrap: wrap; gap: 0.3rem 0.5rem; }
+        .row .acts { grid-column: 1 / -1; justify-content: flex-end; }
+        .publish-row .btn { flex: 1 1 auto; }
+        .site-head { flex-wrap: wrap; padding: 0.6rem 0.9rem; gap: 0.45rem 0.55rem; }
+        .site-head b { font-size: 0.82rem; white-space: nowrap; }
+        .site-head .menu {
+          margin-inline-start: 0; width: 100%; gap: 0.8rem; flex-wrap: wrap;
+          font-size: 0.74rem; white-space: nowrap;
+        }
+        .page-head { padding: 1.3rem 0.9rem 1.1rem; }
+        .page-head h1 { font-size: 1.6rem; }
+        .page-head p { font-size: 0.82rem; }
+        .site-body { padding: 1rem 0.9rem 1.6rem; }
+        .featured .shot { min-height: 0; aspect-ratio: 16 / 9; }
+        .featured .txt { padding: 0.95rem 0.9rem 1.1rem; }
+        .featured h2 { font-size: 1.2rem; }
+        .featured p { font-size: 0.86rem; }
+        .news-card .txt { padding: 0.85rem 0.9rem 1rem; }
+        .article { padding: 1.2rem 0.9rem 2rem; }
+        .article h1 { font-size: 1.5rem; }
+        .article .lead { font-size: 0.95rem; }
+        .article .cover-shot img { border-radius: 12px; }
+        .prose { font-size: 0.95rem; }
+        .attach { flex-wrap: wrap; gap: 0.5rem; padding: 0.65rem 0.75rem; }
+        .attach div { min-width: 0; flex: 1 1 140px; }
+        .attach .dl { margin-inline-start: 0; }
+        .share { gap: 0.4rem; }
+        .share span { padding: 0.3rem 0.65rem; font-size: 0.74rem; }
+        .hint { font-size: 0.7rem; }
+      }
+
+      @media (max-width: 860px) {
+        .doc { width: 100% - 1rem; padding: 1rem 0 3rem; }
+        .doc-head .badge { margin-inline-start: 0; }
+        .phone { width: 100%; height: auto; max-height: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="doc">
+      <header class="doc-head">
+        <div class="logo">IQ</div>
+        <div>
+          <h1>Annonces — proposition d'interface</h1>
+          <p>RADIO IQRA BF · éditeur riche côté admin, affichage public soigné</p>
+        </div>
+        <span class="badge">Maquette v1</span>
+      </header>
+
+      <!-- 0. MOBILE 390 px -->
+      <div class="step"><span>M</span><h2>Version mobile — 390 px</h2></div>
+      <p style="margin: 0 0 0.9rem; font-size: 0.85rem; color: var(--muted);">
+        Les deux écrans ci-dessous sont les mêmes pages, dans un cadre de 390 px de large. Faites défiler
+        chaque cadre pour voir toute la page.
+      </p>
+      <div class="mobiles">
+        <div class="mob">
+          <p class="mob-label">Admin · formulaire d'annonce <small>— menu, éditeur, colonne de droite empilée</small></p>
+          <div data-phone="admin"></div>
+        </div>
+        <div class="mob">
+          <p class="mob-label">Site · page Actualités <small>— en-tête, annonce à la une, cartes</small></p>
+          <div data-phone="actus"></div>
+        </div>
+      </div>
+
+      <!-- 1. ADMIN -->
+      <div class="step"><span>1</span><h2>Administration — éditeur d'annonce</h2></div>
+      <div class="frame" data-frame="admin">
+        <div class="frame-bar"><i></i><i></i><i></i><span class="url">radio-iqra-bf-site.fly.dev/admin/annonces/</span></div>
+        <div class="admin-head">
+          <strong><span class="dot"></span>Radio Iqra · Admin</strong>
+          <nav class="nav">
+            <span>Tableau de bord</span>
+            <span class="on">Annonces</span>
+            <span>Programmes</span>
+            <span>Contact</span>
+            <span>Sécurité</span>
+            <span>Déconnexion</span>
+          </nav>
+        </div>
+        <div class="admin-body">
+          <h2 class="admin-title">Nouvelle annonce</h2>
+          <p class="admin-sub">Le texte accepte la mise en forme. Les images sont allégées automatiquement.</p>
+
+          <div class="admin-cols">
+            <div>
+              <div class="field">
+                <label for="t">Titre</label>
+                <div class="input title" id="t">Inscription à la session de mémorisation du Coran</div>
+              </div>
+
+              <div class="field">
+                <label for="lead">Résumé (affiché sur les cartes et au-dessus du texte)</label>
+                <div class="input" id="lead">
+                  La rentrée de la session de mémorisation commence le samedi 12 janvier. Horaires,
+                  conditions et dossier à préparer.
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Texte de l'annonce</label>
+                <div class="editor">
+                  <div class="toolbar">
+                    <span class="grp">Style</span>
+                    <button class="acting" title="Gras">B</button>
+                    <button title="Italique"><em>I</em></button>
+                    <button title="Souligné"><u>U</u></button>
+                    <span class="sep"></span>
+                    <button title="Titre de section">H2</button>
+                    <button title="Liste à puces">• ≡</button>
+                    <button title="Liste numérotée">1. ≡</button>
+                    <button title="Citation">”</button>
+                    <span class="sep"></span>
+                    <button title="Lien" style="padding: 0 0.5rem;">Lien</button>
+                    <button title="Image" style="padding: 0 0.5rem;">Image</button>
+                    <button title="Fichier à télécharger" style="padding: 0 0.5rem;">Fichier</button>
+                    <span class="sep"></span>
+                    <button title="Annuler">↶</button>
+                    <button title="Rétablir">↷</button>
+                  </div>
+                  <div class="canvas">
+                    <p>
+                      La rentrée de la session de mémorisation commence le
+                      <strong>samedi 12 janvier</strong>. Les cours ont lieu chaque matin de
+                      7 h 30 à 10 h, à la radio et sur place.
+                    </p>
+                    <h2>Ce qu'il faut prévoir</h2>
+                    <ul>
+                      <li>Une copie du Coran et un cahier ;</li>
+                      <li>Une participation de 2 000 F par mois ;</li>
+                      <li>Une pièce d'identité pour l'inscription.</li>
+                    </ul>
+                    <blockquote>
+                      « Le meilleur d'entre vous est celui qui apprend le Coran et l'enseigne. »
+                    </blockquote>
+                    <p class="placeholder">Continuez d'écrire ici…</p>
+                  </div>
+                </div>
+                <p class="hint">
+                  <strong>Gras, italique, titres, listes, liens, images et pièces jointes.</strong>
+                  Le texte est nettoyé à l'enregistrement : seul le formatage autorisé est conservé.
+                </p>
+              </div>
+            </div>
+
+            <aside>
+              <div class="card" style="margin-bottom: 0.8rem;">
+                <h3>Publication</h3>
+                <div class="state" style="margin-bottom: 0.6rem;">
+                  <span class="tag">Brouillon</span> Modifiée à l'instant
+                </div>
+                <div class="field" style="margin-bottom: 0.6rem;">
+                  <label>Date affichée</label>
+                  <div class="input">12 janvier 2027</div>
+                </div>
+                <div class="field" style="margin-bottom: 0.2rem;">
+                  <label>Rubrique</label>
+                  <div class="input">Cours et sessions</div>
+                </div>
+                <div class="publish-row">
+                  <button class="btn btn-main">Publier</button>
+                  <button class="btn btn-ghost">Aperçu</button>
+                  <button class="btn btn-ghost">Brouillon</button>
+                </div>
+              </div>
+
+              <div class="card" style="margin-bottom: 0.8rem;">
+                <h3>Image de couverture</h3>
+                <div class="cover">
+                  <img src="./cover.jpg" alt="" />
+                  <span class="badge-size">1600 × 900 · 148 Ko · WebP</span>
+                </div>
+                <div class="drop">Glissez une image ou cliquez pour choisir</div>
+                <p class="hint">
+                  JPG, PNG ou HEIC jusqu'à 10 Mo. L'image choisie est
+                  <strong>convertie en WebP, redimensionnée à 1600 px</strong> et enregistrée légèrement.
+                  Une petite version 480 px sert aux listes.
+                </p>
+              </div>
+
+              <div class="card">
+                <h3>Pièces jointes</h3>
+                <div class="file-row"><span class="ico">PDF</span> Affiche-rentree-2027.pdf <span class="rm">✕</span></div>
+                <div class="file-row"><span class="ico">DOC</span> Fiche-inscription.docx <span class="rm">✕</span></div>
+                <div class="drop">Ajouter un fichier (PDF, DOC, MP3, 10 Mo max.)</div>
+              </div>
+            </aside>
+          </div>
+
+          <div class="rows">
+            <div class="row">
+              <div class="thumb"><img src="./cover.jpg" alt="" /></div>
+              <div>
+                <h4>Inscription à la session de mémorisation du Coran</h4>
+                <div class="meta"><span class="tag">Brouillon</span> 12/01/2027 · 1 image · 2 fichiers</div>
+              </div>
+              <div class="acts"><span class="icon-btn">✎</span><span class="icon-btn">👁</span><span class="icon-btn">🗑</span></div>
+            </div>
+            <div class="row">
+              <div class="thumb"></div>
+              <div>
+                <h4>Programme spécial du mois de Ramadan</h4>
+                <div class="meta"><span class="tag">Publiée</span> 03/01/2027</div>
+              </div>
+              <div class="acts"><span class="icon-btn">✎</span><span class="icon-btn">👁</span><span class="icon-btn">🗑</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. LISTE PUBLIQUE -->
+      <div class="step"><span>2</span><h2>Site — page Actualités</h2></div>
+      <div class="frame site" data-frame="actus">
+        <div class="frame-bar"><i></i><i></i><i></i><span class="url">radio-iqra-bf-site.fly.dev/actualites/</span></div>
+        <div class="site-head">
+          <span class="mark">IQ</span><b>RADIO IQRA BF</b>
+          <div class="menu"><span>Accueil</span><span class="on">Actualités</span><span>Programmes</span><span>Hadiths</span><span>Contact</span></div>
+        </div>
+        <div class="page-head">
+          <p class="eyebrow">Le site</p>
+          <h1>Actualités</h1>
+          <p>Annonces et informations publiées par l'administration de RADIO IQRA BF.</p>
+        </div>
+        <div class="site-body">
+          <article class="featured">
+            <div class="shot">
+              <img src="./cover.jpg" alt="" />
+              <span class="pin">À la une</span>
+            </div>
+            <div class="txt">
+              <p class="kicker">Cours et sessions · <span class="date">12 janvier 2027</span></p>
+              <h2>Inscription à la session de mémorisation du Coran</h2>
+              <p>
+                La rentrée de la session de mémorisation commence le samedi 12 janvier. Les cours ont
+                lieu chaque matin de 7 h 30 à 10 h, à la radio et sur place.
+              </p>
+              <a class="cta" href="#">Lire l'annonce →</a>
+            </div>
+          </article>
+
+          <div class="grid-news">
+            <article class="news-card">
+              <div class="shot"><img src="./cover.jpg" alt="" /></div>
+              <div class="txt">
+                <p class="kicker">Vie de la radio · <span class="date">3 janvier 2027</span></p>
+                <h3>Programme spécial du mois de Ramadan</h3>
+                <p>Nouveaux horaires, tafsir quotidien et veillées du soir pendant tout le mois.</p>
+                <span class="filechip">📎 Programme (PDF)</span>
+              </div>
+            </article>
+            <article class="news-card">
+              <div class="shot empty"><span>IQ</span></div>
+              <div class="txt">
+                <p class="kicker">Communiqué · <span class="date">28 décembre 2026</span></p>
+                <h3>Reprise des cours de tajwid</h3>
+                <p>Les cours reprennent le 5 janvier. Inscription ouverte aux adultes et aux jeunes.</p>
+                <a class="cta" href="#">Lire l'annonce →</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. ANNONCE OUVERTE -->
+      <div class="step"><span>3</span><h2>Site — annonce ouverte</h2></div>
+      <div class="frame site">
+        <div class="frame-bar"><i></i><i></i><i></i><span class="url">radio-iqra-bf-site.fly.dev/actualites/inscription-session-memorisation/</span></div>
+        <div class="site-head">
+          <span class="mark">IQ</span><b>RADIO IQRA BF</b>
+          <div class="menu"><span>Accueil</span><span class="on">Actualités</span><span>Programmes</span><span>Hadiths</span><span>Contact</span></div>
+        </div>
+        <div class="article">
+          <div class="tags"><span>Cours et sessions</span><span>Annonce</span></div>
+          <h1>Inscription à la session de mémorisation du Coran</h1>
+          <p class="lead">
+            La rentrée de la session de mémorisation commence le samedi 12 janvier. Voici les
+            horaires, les conditions et le dossier à préparer.
+          </p>
+          <figure class="cover-shot"><img src="./cover.jpg" alt="" /></figure>
+          <p class="credit">Photo : RADIO IQRA BF · 12 janvier 2027</p>
+
+          <div class="prose">
+            <p>
+              La session de mémorisation ouvre ses portes le <strong>samedi 12 janvier</strong>.
+              Les cours ont lieu chaque matin de 7 h 30 à 10 h, à la radio et sur place.
+            </p>
+            <h2>Ce qu'il faut prévoir</h2>
+            <ul>
+              <li>Une copie du Coran et un cahier ;</li>
+              <li>Une participation de 2 000 F par mois ;</li>
+              <li>Une pièce d'identité pour l'inscription.</li>
+            </ul>
+            <blockquote>
+              « Le meilleur d'entre vous est celui qui apprend le Coran et l'enseigne. »
+            </blockquote>
+            <p>
+              Les places sont limitées. Pour réserver, écrivez au secrétariat ou passez directement
+              à la radio avant le <em>9 janvier</em>.
+            </p>
+          </div>
+
+          <div class="attach">
+            <span class="ico">PDF</span>
+            <div><b>Affiche-rentree-2027</b><small>PDF · 320 Ko</small></div>
+            <span class="dl">Télécharger ↓</span>
+          </div>
+
+          <div class="share">
+            <b>Partager</b><span>WhatsApp</span><span>Facebook</span><span>Copier le lien</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <h2>Ce que la maquette propose</h2>
+        <ul>
+          <li>Éditeur avec barre d'outils : gras, italique, souligné, titres, listes, citation, lien, image, fichier.</li>
+          <li>Colonne de droite : statut, date, rubrique, image de couverture, pièces jointes.</li>
+          <li>Image : conversion automatique en <strong>WebP</strong>, largeur maximale 1600 px, plus une vignette 480 px. Un JPG de 4 Mo descend vers 150–300 Ko.</li>
+          <li>Texte enregistré en HTML nettoyé : seules les balises de mise en forme sont gardées, les scripts sont retirés.</li>
+          <li>Liste publique : annonce à la une avec image, puis cartes avec vignette, rubrique, date et pièce jointe.</li>
+          <li>Annonce ouverte : grande image, texte mis en forme, citation, fichier à télécharger, boutons de partage.</li>
+          <li>Les annonces sans image restent propres : la carte prend un fond vert avec le monogramme.</li>
+        </ul>
+      </div>
+    </div>
+    <script>
+      document.querySelectorAll('[data-phone]').forEach(function (slot) {
+        var source = document.querySelector('.frame[data-frame="' + slot.dataset.phone + '"]');
+        if (!source) return;
+        var phone = document.createElement('div');
+        phone.className = 'phone';
+        phone.append.apply(phone, Array.prototype.slice.call(source.cloneNode(true).childNodes));
+        slot.appendChild(phone);
+      });
+    </script>
+  </body>
+</html>

@@ -21,6 +21,7 @@
     "astro": "^7.5.2",
     "otpauth": "^9.6.0",
     "qrcode": "^1.5.4",
+    "sharp": "^0.34.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {

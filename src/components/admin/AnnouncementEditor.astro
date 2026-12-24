@@ -1,0 +1,178 @@
+---
+import type { Announcement } from '../../lib/content';
+import { announcementEditableHtml } from '../../lib/announcements';
+
+interface Props {
+  csrf: string;
+  announcement?: Announcement;
+  heading?: string;
+}
+
+const { csrf, announcement, heading } = Astro.props;
+const editing = Boolean(announcement);
+const uid = announcement?.id ?? 'new';
+const html = announcement ? announcementEditableHtml(announcement) : '';
+const attachments = announcement?.attachments ?? [];
+const categories = [
+  'Cours et sessions',
+  'Vie de la radio',
+  'Communiqué',
+  'Événement',
+  'Administration',
+];
+---
+
+<form
+  class="ann-editor"
+  method="post"
+  action="/admin/actions/announcements/"
+  data-editor
+>
+  <input type="hidden" name="csrf" value={csrf} />
+  <input type="hidden" name="intent" value={editing ? 'update' : 'create'} />
+  {editing && <input type="hidden" name="id" value={announcement!.id} />}
+  <input type="hidden" name="format" value="html" />
+  <input type="hidden" name="cover" value={announcement?.cover ?? ''} data-cover />
+  <input type="hidden" name="thumb" value={announcement?.thumb ?? ''} data-thumb />
+  <input type="hidden" name="attachments" value={JSON.stringify(attachments)} data-attachments />
+  <textarea name="body" hidden data-editor-body>{html}</textarea>
+
+  <div class="ann-cols">
+    <div class="ann-main">
+      {heading && <h2 class="ann-heading">{heading}</h2>}
+
+      <div class="field">
+        <label for={`title-${uid}`}>Titre</label>
+        <input
+          id={`title-${uid}`}
+          name="title"
+          type="text"
+          class="input-title"
+          required
+          minlength="3"
+          maxlength="120"
+          value={announcement?.title ?? ''}
+        />
+      </div>
+
+      <div class="field">
+        <label for={`excerpt-${uid}`}>Résumé (affiché sur les cartes et en tête de l'annonce)</label>
+        <textarea
+          id={`excerpt-${uid}`}
+          name="excerpt"
+          maxlength="400"
+          rows="3"
+          data-counter>{announcement?.excerpt ?? ''}</textarea>
+      </div>
+
+      <div class="field">
+        <label>Texte de l'annonce</label>
+        <div class="rt" data-rt>
+          <div class="rt-toolbar" role="toolbar" aria-label="Mise en forme">
+            <button type="button" class="rt-btn" data-cmd="bold" title="Gras"><strong>B</strong></button>
+            <button type="button" class="rt-btn" data-cmd="italic" title="Italique"><em>I</em></button>
+            <button type="button" class="rt-btn" data-cmd="underline" title="Souligné"><u>U</u></button>
+            <span class="rt-sep"></span>
+            <button type="button" class="rt-btn" data-block="h2" title="Titre de section">H2</button>
+            <button type="button" class="rt-btn" data-block="h3" title="Sous-titre">H3</button>
+            <button type="button" class="rt-btn" data-list="ul" title="Liste à puces">•≡</button>
+            <button type="button" class="rt-btn" data-list="ol" title="Liste numérotée">1.≡</button>
+            <button type="button" class="rt-btn" data-block="blockquote" title="Citation">”</button>
+            <span class="rt-sep"></span>
+            <button type="button" class="rt-btn rt-wide" data-act="link" title="Insérer un lien">Lien</button>
+            <button type="button" class="rt-btn rt-wide" data-act="image" title="Insérer une image">Image</button>
+            <button type="button" class="rt-btn rt-wide" data-act="file" title="Joindre un fichier">Fichier</button>
+            <span class="rt-sep"></span>
+            <button type="button" class="rt-btn" data-act="undo" title="Annuler">↶</button>
+            <button type="button" class="rt-btn" data-act="redo" title="Rétablir">↷</button>
+          </div>
+          <div
+            class="rt-canvas"
+            data-canvas
+            contenteditable="true"
+            role="textbox"
+            aria-multiline="true"
+            aria-label="Texte de l'annonce"
+          >
+          </div>
+        </div>
+        <small>
+          Gras, italique, titres, listes, citations, liens, images et fichiers. Le texte est nettoyé à
+          l'enregistrement : seul le formatage autorisé est conservé.
+        </small>
+      </div>
+
+      <div class="field">
+        <label for={`category-${uid}`}>Rubrique</label>
+        <select id={`category-${uid}`} name="category">
+          <option value="">Sans rubrique</option>
+          {categories.map((item) => (
+            <option value={item} selected={announcement?.category === item}>{item}</option>
+          ))}
+        </select>
+      </div>
+    </div>
+
+    <aside class="ann-side">
+      <div class="ann-card">
+        <h3>Publication</h3>
+        <label class="checkbox">
+          <input type="checkbox" name="published" checked={announcement?.published ?? true} /> Publier
+          sur le site
+        </label>
+        <p class="muted small">
+          {editing
+            ? `Créée le ${new Date(announcement!.createdAt).toLocaleDateString('fr-FR')}`
+            : 'Une annonce non publiée reste un brouillon.'}
+        </p>
+        <div class="btn-row">
+          <button class="btn" type="submit">{editing ? 'Enregistrer' : "Publier l'annonce"}</button>
+        </div>
+        <p class="rt-status" data-status aria-live="polite"></p>
+      </div>
+
+      <div class="ann-card">
+        <h3>Image de couverture</h3>
+        <div class="cover-box" data-cover-box>
+          {announcement?.cover ? (
+            <img src={announcement.cover} alt="" width="480" height="270" />
+          ) : (
+            <span class="cover-empty">Aucune image</span>
+          )}
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-sm btn-ghost" type="button" data-pick-cover>Choisir une image</button>
+          <button class="btn btn-sm btn-ghost" type="button" data-clear-cover>Retirer</button>
+        </div>
+        <small>
+          JPG, PNG ou WebP jusqu'à 12 Mo. L'image est convertie en WebP, réduite à 1600 px, et une
+          vignette 480 px sert aux listes.
+        </small>
+      </div>
+
+      <div class="ann-card">
+        <h3>Pièces jointes</h3>
+        <ul class="att-list" data-att-list></ul>
+        <div class="btn-row">
+          <button class="btn btn-sm btn-ghost" type="button" data-pick-file>Ajouter un fichier</button>
+        </div>
+        <small>PDF, Word, Excel, MP3 ou ZIP, 10 Mo maximum, 3 fichiers.</small>
+      </div>
+
+      <template data-att-template>
+        <li class="att-item">
+          <span class="att-ico"></span>
+          <span class="att-name"></span>
+          <span class="att-size muted"></span>
+          <button class="att-remove" type="button" aria-label="Retirer">✕</button>
+        </li>
+      </template>
+    </aside>
+  </div>
+</form>
+
+<script>
+  import { bindAnnouncementEditors } from '../../scripts/admin-editor';
+
+  bindAnnouncementEditors();
+</script>

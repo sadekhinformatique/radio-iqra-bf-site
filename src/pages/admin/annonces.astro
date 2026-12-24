@@ -1,6 +1,12 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import AnnouncementEditor from '../../components/admin/AnnouncementEditor.astro';
 import { readAnnouncements } from '../../lib/content';
+import {
+  announcementExcerpt,
+  announcementHref,
+  formatAnnouncementDate,
+} from '../../lib/announcements';
 
 export const prerender = false;
 
@@ -15,121 +21,82 @@ const messages: Record<string, string> = {
   deleted: 'Annonce supprimée.',
 };
 
-function formatDate(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-}
+const errors: Record<string, string> = {
+  csrf: 'Session expirée. Rechargez la page et réessayez.',
+  invalid: 'Valeurs invalides : un titre (3–120 caractères) et un texte sont requis.',
+  storage: 'Enregistrement impossible : stockage du serveur indisponible.',
+};
 ---
 
 <AdminLayout title="Annonces" active="announcements">
   <p class="admin-subtitle">
-    Les annonces publiées apparaissent sur la page « Actualités » et sur l'accueil du site.
+    Les annonces publiées apparaissent sur la page « Actualités » et sur l'accueil du site. Chaque
+    annonce a sa propre page.
   </p>
 
   {ok && messages[ok] && <p class="alert alert-ok" role="status">{messages[ok]}</p>}
-  {error === 'csrf' && (
-    <p class="alert alert-error" role="alert">Session expirée. Rechargez la page et réessayez.</p>
-  )}
-  {error === 'invalid' && (
-    <p class="alert alert-error" role="alert">
-      Valeurs invalides : titre (3–120 caractères) et texte (3–4000 caractères) sont requis.
-    </p>
-  )}
-  {error === 'storage' && (
-    <p class="alert alert-error" role="alert">
-      Enregistrement impossible : stockage du serveur indisponible.
-    </p>
-  )}
+  {error && errors[error] && <p class="alert alert-error" role="alert">{errors[error]}</p>}
 
-  <section class="card" style="margin-bottom: 1.5rem;">
-    <h2>Nouvelle annonce</h2>
-    <form class="form" method="post" action="/admin/actions/announcements/">
-      <input type="hidden" name="csrf" value={csrf} />
-      <input type="hidden" name="intent" value="create" />
-      <div class="field">
-        <label for="new-title">Titre</label>
-        <input id="new-title" name="title" type="text" required minlength="3" maxlength="120" />
-      </div>
-      <div class="field">
-        <label for="new-body">Texte</label>
-        <textarea id="new-body" name="body" required minlength="3" maxlength="4000"></textarea>
-      </div>
-      <label class="checkbox">
-        <input type="checkbox" name="published" checked /> Publier immédiatement
-      </label>
-      <div class="btn-row">
-        <button class="btn" type="submit">Ajouter l'annonce</button>
-      </div>
-    </form>
-  </section>
+  <AnnouncementEditor csrf={csrf} heading="Nouvelle annonce" />
 
-  <h2>Annonces existantes ({announcements.length})</h2>
+  <h2 style="margin-top: 2.5rem;">Annonces existantes ({announcements.length})</h2>
   {announcements.length === 0 ? (
     <p class="notice-block">Aucune annonce pour le moment.</p>
   ) : (
     <div class="list">
       {announcements.map((announcement) => (
-        <article class="announcement-item">
-          <div class="announcement-meta">
-            <span class:list={['tag', !announcement.published && 'tag-off']}>
-              {announcement.published ? 'Publiée' : 'Brouillon'}
-            </span>
-            <time datetime={announcement.createdAt}>{formatDate(announcement.createdAt)}</time>
+        <article class="ann-row">
+          <div class="ann-thumb">
+            {announcement.thumb ? (
+              <img src={announcement.thumb} alt="" width="120" height="68" loading="lazy" />
+            ) : (
+              <span class="ann-thumb-empty" aria-hidden="true">IQ</span>
+            )}
           </div>
-          <h3>{announcement.title}</h3>
-          <p>{announcement.body}</p>
+          <div class="ann-row-body">
+            <div class="announcement-meta">
+              <span class:list={['tag', !announcement.published && 'tag-off']}>
+                {announcement.published ? 'Publiée' : 'Brouillon'}
+              </span>
+              <time datetime={announcement.createdAt}>
+                {formatAnnouncementDate(announcement.createdAt, 'short')}
+              </time>
+              {announcement.category && <span class="muted">· {announcement.category}</span>}
+              {announcement.attachments.length > 0 && (
+                <span class="muted">· {announcement.attachments.length} fichier(s)</span>
+              )}
+            </div>
+            <h3>{announcement.title}</h3>
+            <p class="muted">{announcementExcerpt(announcement, 180)}</p>
+          </div>
+          <div class="ann-row-actions">
+            {announcement.published && (
+              <a class="btn btn-sm btn-ghost" href={announcementHref(announcement)} target="_blank" rel="noopener">
+                Voir
+              </a>
+            )}
+          </div>
 
-          <details>
-            <summary style="cursor: pointer; min-height: 44px; display: flex; align-items: center;">
-              Modifier
-            </summary>
-            <form class="form" method="post" action="/admin/actions/announcements/">
+          <details class="ann-edit">
+            <summary>Modifier</summary>
+            <AnnouncementEditor csrf={csrf} announcement={announcement} />
+            <form
+              class="ann-delete"
+              method="post"
+              action="/admin/actions/announcements/"
+              data-confirm="Supprimer définitivement cette annonce ?"
+            >
               <input type="hidden" name="csrf" value={csrf} />
-              <input type="hidden" name="intent" value="update" />
+              <input type="hidden" name="intent" value="delete" />
               <input type="hidden" name="id" value={announcement.id} />
-              <div class="field">
-                <label for={`title-${announcement.id}`}>Titre</label>
-                <input
-                  id={`title-${announcement.id}`}
-                  name="title"
-                  type="text"
-                  required
-                  minlength="3"
-                  maxlength="120"
-                  value={announcement.title}
-                />
-              </div>
-              <div class="field">
-                <label for={`body-${announcement.id}`}>Texte</label>
-                <textarea
-                  id={`body-${announcement.id}`}
-                  name="body"
-                  required
-                  minlength="3"
-                  maxlength="4000"
-                >{announcement.body}</textarea>
-              </div>
               <label class="checkbox">
-                <input type="checkbox" name="published" checked={announcement.published} /> Publiée
+                <input type="checkbox" name="confirm" required /> Je confirme la suppression
               </label>
               <div class="btn-row">
-                <button class="btn btn-sm" type="submit">Enregistrer</button>
+                <button class="btn btn-danger btn-sm" type="submit">Supprimer l'annonce</button>
               </div>
             </form>
           </details>
-
-          <form class="form" method="post" action="/admin/actions/announcements/">
-            <input type="hidden" name="csrf" value={csrf} />
-            <input type="hidden" name="intent" value="delete" />
-            <input type="hidden" name="id" value={announcement.id} />
-            <label class="checkbox">
-              <input type="checkbox" name="confirm" required /> Je confirme la suppression
-            </label>
-            <div class="btn-row">
-              <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
-            </div>
-          </form>
         </article>
       ))}
     </div>

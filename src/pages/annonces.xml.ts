@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 
 import { SITE } from '../config';
+import { announcementExcerpt, announcementHref, announcementText } from '../lib/announcements';
 import { readPublishedAnnouncements } from '../lib/content';
 
 export const prerender = false;
@@ -29,16 +30,17 @@ export const GET: APIRoute = async () => {
     .map(
       (announcement) => `<item>
 <title>${escapeXml(announcement.title)}</title>
-<link>${SITE.url}/actualites/</link>
-<guid isPermaLink="false">${escapeXml(announcement.id)}</guid>
+<link>${new URL(announcementHref(announcement), SITE.url).toString()}</link>
+<guid isPermaLink="true">${new URL(announcementHref(announcement), SITE.url).toString()}</guid>
 <pubDate>${new Date(announcement.createdAt).toUTCString()}</pubDate>
-<description>${escapeXml(announcement.body)}</description>
+<description>${escapeXml(announcementExcerpt(announcement, 400))}</description>
+<content:encoded><![CDATA[${announcementText(announcement)}]]></content:encoded>
 </item>`,
     )
     .join('\n');
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
 <channel>
 <title>RADIO IQRA BF - Annonces</title>
 <link>${SITE.url}/actualites/</link>

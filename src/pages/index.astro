@@ -5,6 +5,7 @@ import LivePlayer from '../components/LivePlayer.astro';
 import VideoCard from '../components/VideoCard.astro';
 import { SITE } from '../config';
 import { readPublishedAnnouncements } from '../lib/content';
+import { announcementExcerpt, announcementHref, formatAnnouncementDate } from '../lib/announcements';
 import { dailyVerse } from '../lib/quran-data';
 import { dailyHadith } from '../lib/hadiths';
 import {
@@ -45,12 +46,6 @@ if (autoVerse) {
     link: `/apprendre/${autoVerse.surah}/${autoVerse.verse}/`,
     copyText: `${autoVerse.ar}\n\n${autoVerse.fr}\n\n${surahAr ? `${surahAr} · ` : ''}${autoVerse.surahNameFr} (${autoVerse.surah}:${autoVerse.verse})`,
   };
-}
-
-function formatDate(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 const radioJsonLd = {
@@ -252,17 +247,25 @@ const radioJsonLd = {
           </div>
           <a class="link-arrow" href="/actualites/">Toutes les annonces <span aria-hidden="true">→</span></a>
         </div>
-        <div class="news-grid">
+        <div class="news-grid news-grid-cards">
           {announcements.map((announcement) => (
-            <article class="panel">
-              <p class="eyebrow">{formatDate(announcement.createdAt)}</p>
-              <h2>{announcement.title}</h2>
-              <p style="white-space: pre-line; color: var(--muted);">
-                {announcement.body.length > 240
-                  ? `${announcement.body.slice(0, 240)}…`
-                  : announcement.body}
-              </p>
-            </article>
+            <a class="news-card" href={announcementHref(announcement)}>
+              <div class="news-card-shot">
+                {announcement.thumb ? (
+                  <img src={announcement.thumb} alt="" width="480" height="270" loading="lazy" />
+                ) : (
+                  <span class="news-thumb-empty" aria-hidden="true">IQ</span>
+                )}
+              </div>
+              <div class="news-card-text">
+                <p class="kicker">
+                  {announcement.category && <span>{announcement.category}</span>}
+                  <span class="date">{formatAnnouncementDate(announcement.createdAt)}</span>
+                </p>
+                <h2>{announcement.title}</h2>
+                <p>{announcementExcerpt(announcement, 140)}</p>
+              </div>
+            </a>
           ))}
         </div>
       </div>
