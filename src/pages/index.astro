@@ -5,6 +5,8 @@ import LivePlayer from '../components/LivePlayer.astro';
 import VideoCard from '../components/VideoCard.astro';
 import { SITE } from '../config';
 import { readPublishedAnnouncements, readSiteContent } from '../lib/content';
+import { dailyVerse } from '../lib/quran-data';
+import { dailyHadith } from '../lib/hadiths';
 import {
   binsgaVideos,
   categoryCount,
@@ -19,8 +21,43 @@ const totalHours = Math.round(videos.reduce((sum, video) => sum + video.duration
 const featured = popularVideos.slice(0, 6);
 const programs = ['Binsga', "Learner's Journal", 'Magal', 'Conférences'] as const;
 const announcements = (await readPublishedAnnouncements()).slice(0, 3);
-const verse = (await readSiteContent()).dailyVerse;
-const showVerse = verse.enabled && (verse.arabic.length > 0 || verse.french.length > 0);
+const adminVerse = (await readSiteContent()).dailyVerse;
+const autoVerse = dailyVerse();
+const hadithDay = dailyHadith();
+const showAdminVerse =
+  adminVerse.enabled && (adminVerse.arabic.length > 0 || adminVerse.french.length > 0);
+
+interface HomeVerse {
+  arabic: string;
+  french: string;
+  reference: string;
+  surahAr?: string;
+  link?: string;
+  copyText: string;
+}
+
+let verseOfDay: HomeVerse | null = null;
+if (showAdminVerse) {
+  verseOfDay = {
+    arabic: adminVerse.arabic,
+    french: adminVerse.french,
+    reference: adminVerse.reference,
+    copyText: [adminVerse.arabic, adminVerse.french, adminVerse.reference]
+      .filter((part) => part.length > 0)
+      .join('\n\n'),
+  };
+} else if (autoVerse) {
+  const surahAr = autoVerse.surahNameAr ? `سورة ${autoVerse.surahNameAr}` : '';
+  const reference = `${autoVerse.surahNameFr} · ${autoVerse.surah}:${autoVerse.verse}`;
+  verseOfDay = {
+    arabic: autoVerse.ar,
+    french: autoVerse.fr,
+    reference,
+    surahAr: surahAr || undefined,
+    link: `/apprendre/${autoVerse.surah}/${autoVerse.verse}/`,
+    copyText: `${autoVerse.ar}\n\n${autoVerse.fr}\n\n${surahAr ? `${surahAr} · ` : ''}${autoVerse.surahNameFr} (${autoVerse.surah}:${autoVerse.verse})`,
+  };
+}
 
 function formatDate(value: string): string {
   const date = new Date(value);
@@ -78,17 +115,107 @@ const radioJsonLd = {
     </div>
   </section>
 
-  {showVerse && (
-    <section class="section" style="padding-bottom: 0;">
-      <div class="container">
-        <article class="verse-card">
-          <p class="eyebrow" style="margin: 0;">Verset du jour</p>
-          {verse.arabic && (
-            <p class="verse-arabic" lang="ar" dir="rtl">{verse.arabic}</p>
-          )}
-          {verse.french && <p class="verse-french">{verse.french}</p>}
-          {verse.reference && <p class="verse-reference">{verse.reference}</p>}
-        </article>
+  {(verseOfDay || hadithDay) && (
+    <section class="section daily-section">
+      <div class="container daily-grid">
+        {verseOfDay && (
+          <article class="verse-card daily-card">
+            <p class="eyebrow" style="margin: 0;">Verset du jour</p>
+            {verseOfDay.arabic && (
+              <p class="quran-text quran-text-lg" lang="ar" dir="rtl">{verseOfDay.arabic}</p>
+            )}
+            {verseOfDay.french && <p class="verse-translation">{verseOfDay.french}</p>}
+            {(verseOfDay.surahAr || verseOfDay.reference) && (
+              <p class="verse-surah">
+                {verseOfDay.surahAr && (
+                  <span class="verse-surah-ar" lang="ar" dir="rtl">{verseOfDay.surahAr}</span>
+                )}
+                {verseOfDay.reference && (
+                  <span class="verse-surah-fr">{verseOfDay.reference}</span>
+                )}
+              </p>
+            )}
+            <div class="btn-row">
+              {verseOfDay.link && (
+                <a class="btn btn-gold btn-sm" href={verseOfDay.link}>Lire ce verset</a>
+              )}
+              <button class="btn btn-ghost btn-sm" type="button" data-copy={verseOfDay.copyText}>
+                Copier
+              </button>
+              <button
+                class="btn btn-ghost btn-sm"
+                type="button"
+                data-share
+                data-share-title="Verset du jour"
+                data-share-text={verseOfDay.copyText}
+                data-share-url="/"
+              >
+                Partager
+              </button>
+              <button
+                class="btn btn-ghost btn-sm"
+                type="button"
+                data-share-image
+                data-kind="verse"
+                data-label-text="Verset du jour"
+                data-ar={verseOfDay.arabic}
+                data-fr={verseOfDay.french}
+                data-ref={verseOfDay.reference}
+                data-surah-ar={verseOfDay.surahAr}
+              >
+                Télécharger l'image
+              </button>
+            </div>
+          </article>
+        )}
+
+        {hadithDay && (
+          <article class="hadith-card hadith-of-day daily-card">
+            <div class="hadith-head">
+              <p class="eyebrow" style="margin: 0;">Hadith du jour</p>
+              <span class="pill">{hadithDay.category.nameFr}</span>
+            </div>
+            {hadithDay.hadith.rawi && (
+              <p class="hadith-rawi" lang="ar" dir="rtl">{hadithDay.hadith.rawi}</p>
+            )}
+            <p class="hadith-text" lang="ar" dir="rtl">{hadithDay.hadith.textAr}</p>
+            {hadithDay.hadith.source && (
+              <p class="hadith-source muted small">
+                Source : {hadithDay.hadith.source}
+                {hadithDay.hadith.sourceTradition && (
+                  <span class="hadith-tradition">({hadithDay.hadith.sourceTradition === 'sunni' ? 'sunnite' : hadithDay.hadith.sourceTradition === 'shia' ? 'chiite' : hadithDay.hadith.sourceTradition})</span>
+                )}
+              </p>
+            )}
+            <div class="btn-row">
+              <a class="btn btn-gold btn-sm" href="/hadiths/">Tous les hadiths</a>
+              <button class="btn btn-ghost btn-sm" type="button" data-copy={hadithDay.hadith.textAr}>
+                Copier
+              </button>
+              <button
+                class="btn btn-ghost btn-sm"
+                type="button"
+                data-share
+                data-share-title="Hadith du jour"
+                data-share-text={hadithDay.hadith.textAr}
+                data-share-url="/hadiths/"
+              >
+                Partager
+              </button>
+              <button
+                class="btn btn-ghost btn-sm"
+                type="button"
+                data-share-image
+                data-kind="hadith"
+                data-label-text="Hadith du jour"
+                data-ar={hadithDay.hadith.textAr}
+                data-tag={hadithDay.category.nameFr}
+              >
+                Télécharger l'image
+              </button>
+            </div>
+          </article>
+        )}
       </div>
     </section>
   )}
@@ -227,3 +354,11 @@ const radioJsonLd = {
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  import { bindCopyShare } from '../scripts/verse-actions';
+  import { bindShareImages } from '../scripts/share-image';
+
+  bindCopyShare();
+  bindShareImages();
+</script>

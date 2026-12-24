@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  dailyHadith,
+  hadithCategories,
+  hadithCategory,
+  hadithSource,
+  hadiths,
+} from '../../lib/hadiths';
+
+export const prerender = false;
+
+const categoryParam = Astro.url.searchParams.get('categorie') ?? '';
+const activeCategory = hadithCategory(categoryParam);
+const allHadiths = hadiths.filter((hadith) => !hadith.isSourceList);
+const list = activeCategory
+  ? allHadiths.filter((hadith) => hadith.category === activeCategory.id)
+  : allHadiths;
+const ofTheDay = dailyHadith();
+---
+
+<BaseLayout
+  title="Hadiths"
+  description="Hadiths et paroles sur le Coran, en arabe, classés par thème : lecture, mémorisation, méditation, guérison."
+  canonicalPath="/hadiths/"
+>
+  <div class="page-head">
+    <div class="container">
+      <h1>Hadiths</h1>
+      <p>
+        {allHadiths.length} hadiths sur le Coran, en arabe, classés par thème. Source : {hadithSource.name}.
+      </p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" style="display: grid; gap: 1.25rem; max-width: 900px;">
+      {ofTheDay && (
+        <article class="hadith-card hadith-of-day">
+          <p class="eyebrow" style="margin: 0;">Hadith du jour</p>
+          <p class="pill" style="justify-self: start;">
+            {ofTheDay.category.nameFr}
+          </p>
+          {ofTheDay.hadith.rawi && (
+            <p class="hadith-rawi" lang="ar" dir="rtl">{ofTheDay.hadith.rawi}</p>
+          )}
+          <p class="hadith-text" lang="ar" dir="rtl">{ofTheDay.hadith.textAr}</p>
+          {ofTheDay.hadith.source && (
+            <p class="hadith-source muted small">
+              Source : {ofTheDay.hadith.source}
+              {ofTheDay.hadith.sourceTradition && (
+                <span class="hadith-tradition">({ofTheDay.hadith.sourceTradition === 'sunni' ? 'sunnite' : ofTheDay.hadith.sourceTradition === 'shia' ? 'chiite' : ofTheDay.hadith.sourceTradition})</span>
+              )}
+            </p>
+          )}
+          <div class="btn-row">
+            <button class="btn btn-ghost btn-sm" type="button" data-copy={ofTheDay.hadith.textAr}>
+              Copier
+            </button>
+            <button
+              class="btn btn-ghost btn-sm"
+              type="button"
+              data-share
+              data-share-title="Hadith du jour"
+              data-share-text={ofTheDay.hadith.textAr}
+              data-share-url="/hadiths/"
+            >
+              Partager
+            </button>
+            <button
+              class="btn btn-ghost btn-sm"
+              type="button"
+              data-share-image
+              data-kind="hadith"
+              data-label-text="Hadith du jour"
+              data-ar={ofTheDay.hadith.textAr}
+              data-tag={ofTheDay.category.nameFr}
+            >
+              Télécharger l'image
+            </button>
+          </div>
+        </article>
+      )}
+
+      <div class="chips" role="group" aria-label="Filtrer les hadiths par thème">
+        <a
+          class:list={['chip', { 'is-active': !activeCategory }]}
+          href="/hadiths/"
+          style="display: inline-flex; align-items: center; text-decoration: none;"
+          aria-current={!activeCategory ? 'page' : undefined}
+        >
+          Tous ({allHadiths.length})
+        </a>
+        {hadithCategories.map((category) => (
+          <a
+            class:list={['chip', { 'is-active': activeCategory?.id === category.id }]}
+            href={`/hadiths/?categorie=${category.id}`}
+            style="display: inline-flex; align-items: center; text-decoration: none;"
+            aria-current={activeCategory?.id === category.id ? 'page' : undefined}
+          >
+            {category.nameFr}
+          </a>
+        ))}
+      </div>
+
+      {activeCategory && (
+        <p class="muted small" style="margin: 0;">
+          {activeCategory.nameFr} · <span lang="ar" dir="rtl" class="ar-inline">{activeCategory.nameAr}</span>
+        </p>
+      )}
+
+      <ul class="hadith-list">
+        {list.map((hadith) => {
+          const category = hadithCategory(hadith.category);
+          return (
+            <li class="hadith-card">
+              <div class="hadith-head">
+                <span class="pill">{category?.nameFr ?? hadith.category}</span>
+                <button
+                  class="chip"
+                  type="button"
+                  data-copy={hadith.textAr}
+                  aria-label={`Copier le hadith ${hadith.id}`}
+                >
+                  Copier
+                </button>
+              </div>
+              {hadith.rawi && (
+                <p class="hadith-rawi" lang="ar" dir="rtl">{hadith.rawi}</p>
+              )}
+              <p class="hadith-text" lang="ar" dir="rtl">{hadith.textAr}</p>
+              {hadith.source && (
+                <p class="hadith-source muted small">
+                  Source : {hadith.source}
+                  {hadith.sourceTradition && (
+                    <span class="hadith-tradition">({hadith.sourceTradition === 'sunni' ? 'sunnite' : hadith.sourceTradition === 'shia' ? 'chiite' : hadith.sourceTradition})</span>
+                  )}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      <p class="live-note" style="margin: 0;">
+        Les textes sont en arabe. Ils sont fournis par {hadithSource.name} et affichés ici à titre de
+        consultation. Chaque hadith garde sa mention de chaîne de transmission d’origine.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { bindCopyShare } from '../../scripts/verse-actions';
+  import { bindShareImages } from '../../scripts/share-image';
+
+  bindCopyShare();
+  bindShareImages();
+</script>

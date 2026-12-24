@@ -1,15 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { allSurahs, dailyVerse, totalVerses } from '../../lib/quran-data';
+import { allSurahs, totalVerses } from '../../lib/quran-data';
 
 export const prerender = false;
 
 const surahs = allSurahs();
 const total = totalVerses();
-const verseOfDay = dailyVerse();
-const dailyCopy = verseOfDay
-  ? `${verseOfDay.ar}\n\n${verseOfDay.fr}\n\n${verseOfDay.surahNameFr} (${verseOfDay.surah}:${verseOfDay.verse})`
-  : '';
 ---
 
 <BaseLayout
@@ -29,36 +25,6 @@ const dailyCopy = verseOfDay
 
   <section class="section">
     <div class="container" style="display: grid; gap: 1.25rem;">
-
-      {verseOfDay && (
-        <article class="verse-card">
-          <p class="eyebrow" style="margin: 0;">Verset du jour</p>
-          <p class="quran-text quran-text-lg" lang="ar" dir="rtl">{verseOfDay.ar}</p>
-          <p class="verse-translation">{verseOfDay.fr}</p>
-          <p class="verse-reference">
-            {verseOfDay.surahNameFr} · {verseOfDay.surah}:{verseOfDay.verse}
-          </p>
-          <div class="btn-row">
-            <a
-              class="btn btn-gold btn-sm"
-              href={`/apprendre/${verseOfDay.surah}/${verseOfDay.verse}/`}
-            >
-              Ouvrir le verset
-            </a>
-            <button class="btn btn-ghost btn-sm" type="button" data-copy={dailyCopy}>Copier</button>
-            <button
-              class="btn btn-ghost btn-sm"
-              type="button"
-              data-share
-              data-share-title={`Verset du jour · ${verseOfDay.surahNameFr}`}
-              data-share-text={dailyCopy}
-              data-share-url="/apprendre/"
-            >
-              Partager
-            </button>
-          </div>
-        </article>
-      )}
 
       <div class="panel khatma-card" data-khatma data-total={total}>
         <div class="section-title" style="margin: 0;">
@@ -138,9 +104,6 @@ const dailyCopy = verseOfDay
 
 <script>
   import { khatmaStats, loadProgress, surahProgress } from '../../lib/learning-progress';
-  import { bindCopyShare } from '../../scripts/verse-actions';
-
-  bindCopyShare();
 
   const progress = loadProgress();
   const memorized = Object.values(progress.verses).filter(
