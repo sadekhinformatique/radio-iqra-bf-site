@@ -2,6 +2,7 @@
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import { readAudit } from '../../lib/audit';
 import { readAnnouncements, readSiteContent } from '../../lib/content';
+import { hadithCategories, hadiths } from '../../lib/hadiths';
 import { videos } from '../../lib/videos';
 
 export const prerender = false;
@@ -13,6 +14,7 @@ const [content, announcements, audit] = await Promise.all([
 ]);
 const published = announcements.filter((announcement) => announcement.published).length;
 const contactConfigured = Boolean(content.contact.email || content.contact.phone);
+const hadithCount = hadiths.filter((hadith) => !hadith.isSourceList).length;
 ---
 
 <AdminLayout title="Tableau de bord" active="dashboard">
@@ -47,6 +49,18 @@ const contactConfigured = Boolean(content.contact.email || content.contact.phone
       <p class="muted">
         Mise à jour par <code>npm run sync:youtube</code> puis redéploiement.
       </p>
+    </section>
+
+    <section class="card">
+      <h2>Hadiths et verset du jour</h2>
+      <p>
+        <span class="stat">{hadithCount}</span> hadiths sur {hadithCategories.length} thèmes.
+      </p>
+      <p class="muted">
+        Le verset et le hadith du jour sont choisis automatiquement. Les textes sont dans
+        <code>src/data</code> et changent par redéploiement.
+      </p>
+      <a class="btn btn-sm btn-ghost" href="/hadiths/" target="_blank" rel="noopener">Voir la page</a>
     </section>
 
     <section class="card">

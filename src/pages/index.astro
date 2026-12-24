@@ -4,7 +4,7 @@ import InstallBadges from '../components/InstallBadges.astro';
 import LivePlayer from '../components/LivePlayer.astro';
 import VideoCard from '../components/VideoCard.astro';
 import { SITE } from '../config';
-import { readPublishedAnnouncements, readSiteContent } from '../lib/content';
+import { readPublishedAnnouncements } from '../lib/content';
 import { dailyVerse } from '../lib/quran-data';
 import { dailyHadith } from '../lib/hadiths';
 import {
@@ -21,11 +21,8 @@ const totalHours = Math.round(videos.reduce((sum, video) => sum + video.duration
 const featured = popularVideos.slice(0, 6);
 const programs = ['Binsga', "Learner's Journal", 'Magal', 'Conférences'] as const;
 const announcements = (await readPublishedAnnouncements()).slice(0, 3);
-const adminVerse = (await readSiteContent()).dailyVerse;
 const autoVerse = dailyVerse();
 const hadithDay = dailyHadith();
-const showAdminVerse =
-  adminVerse.enabled && (adminVerse.arabic.length > 0 || adminVerse.french.length > 0);
 
 interface HomeVerse {
   arabic: string;
@@ -37,16 +34,7 @@ interface HomeVerse {
 }
 
 let verseOfDay: HomeVerse | null = null;
-if (showAdminVerse) {
-  verseOfDay = {
-    arabic: adminVerse.arabic,
-    french: adminVerse.french,
-    reference: adminVerse.reference,
-    copyText: [adminVerse.arabic, adminVerse.french, adminVerse.reference]
-      .filter((part) => part.length > 0)
-      .join('\n\n'),
-  };
-} else if (autoVerse) {
+if (autoVerse) {
   const surahAr = autoVerse.surahNameAr ? `سورة ${autoVerse.surahNameAr}` : '';
   const reference = `${autoVerse.surahNameFr} · ${autoVerse.surah}:${autoVerse.verse}`;
   verseOfDay = {

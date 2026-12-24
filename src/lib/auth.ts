@@ -142,7 +142,18 @@ export function rateLimitStatus(
   };
 }
 
+const MAX_BUCKETS = 10000;
+
+/** Supprime les entrées expirées pour garder la table en mémoire bornée. */
+function pruneBuckets(now: number): void {
+  if (buckets.size < MAX_BUCKETS) return;
+  for (const [key, bucket] of buckets) {
+    if (bucket.blockedUntil <= now) buckets.delete(key);
+  }
+}
+
 export function recordFailure(key: string, now: number = Date.now()): void {
+  pruneBuckets(now);
   const bucket = buckets.get(key) ?? { failures: 0, blockedUntil: 0 };
   if (bucket.blockedUntil > now) return;
   bucket.failures += 1;

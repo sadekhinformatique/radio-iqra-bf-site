@@ -50,8 +50,9 @@ puis redéployer. L'APK actuel est signé par EAS : `com.radioiqrabf.app`, versi
 Panneau : `https://radio-iqra-bf-site.fly.dev/admin/` (connexion par mot de passe unique).
 
 - Gestion des coordonnées et des liens de communauté (WhatsApp, Telegram, Facebook).
-- Gestion des annonces publiées (page Actualités et accueil), des descriptions de programmes
-  et du verset du jour.
+- Gestion des annonces publiées (page Actualités et accueil) et des descriptions de programmes.
+- Le verset du jour et le hadith du jour sont choisis automatiquement (aucune saisie manuelle) ;
+  les textes viennent de `src/data` et du Coran intégré.
 - Double authentification TOTP, journal d'audit et export JSON des contenus.
 - Session signée (HMAC), cookie `HttpOnly`/`Secure`/`SameSite=Strict`, jeton CSRF,
   limitation des tentatives de connexion, en-têtes de sécurité (CSP, HSTS, frame-ancestors).

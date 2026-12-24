@@ -16,22 +16,9 @@ export const CommunitySchema = z.object({
   facebook: z.url().nullable(),
 });
 
-export const DailyVerseSchema = z.object({
-  enabled: z.boolean(),
-  arabic: z.string().max(1000),
-  french: z.string().max(2000),
-  reference: z.string().max(200),
-});
-
 export const SiteContentSchema = z.object({
   contact: ContactSchema,
   community: CommunitySchema.default({ whatsapp: null, telegram: null, facebook: null }),
-  dailyVerse: DailyVerseSchema.default({
-    enabled: false,
-    arabic: '',
-    french: '',
-    reference: '',
-  }),
 });
 
 export const AnnouncementSchema = z.object({
@@ -46,14 +33,12 @@ export const AnnouncementsSchema = z.array(AnnouncementSchema);
 
 export type Contact = z.infer<typeof ContactSchema>;
 export type Community = z.infer<typeof CommunitySchema>;
-export type DailyVerse = z.infer<typeof DailyVerseSchema>;
 export type SiteContent = z.infer<typeof SiteContentSchema>;
 export type Announcement = z.infer<typeof AnnouncementSchema>;
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   contact: { email: null, phone: null },
   community: { whatsapp: null, telegram: null, facebook: null },
-  dailyVerse: { enabled: false, arabic: '', french: '', reference: '' },
 };
 
 export const ProgramsSchema = z.record(z.string(), z.string().max(2000));
@@ -107,11 +92,6 @@ export async function saveSiteContent(content: SiteContent): Promise<void> {
 export async function saveContact(contact: Contact): Promise<void> {
   const current = await readSiteContent();
   await writeValidated(SITE_FILE, SiteContentSchema, { ...current, contact });
-}
-
-export async function saveDailyVerse(dailyVerse: DailyVerse): Promise<void> {
-  const current = await readSiteContent();
-  await writeValidated(SITE_FILE, SiteContentSchema, { ...current, dailyVerse });
 }
 
 export async function readAnnouncements(): Promise<Announcement[]> {
