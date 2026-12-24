@@ -31,7 +31,16 @@ export const POST: APIRoute = async (context) => {
     return seeOther('/admin/login/?error=blocked');
   }
 
-  const form = await context.request.formData();
+  // Un corps vide ou mal formé ne doit pas provoquer une erreur 500.
+  let form: FormData;
+  try {
+    form = await context.request.formData();
+  } catch {
+    recordFailure(key);
+    await appendAudit({ actor: 'admin', action: 'login-failed', ip: key });
+    return seeOther('/admin/login/?error=1');
+  }
+
   const password = form.get('password');
   if (typeof password !== 'string' || !verifyPassword(password)) {
     recordFailure(key);
