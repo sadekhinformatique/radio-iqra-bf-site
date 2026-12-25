@@ -17,7 +17,13 @@ import { readTotpState, verifyTotp } from '../../../lib/totp';
 export const prerender = false;
 
 function clientKey(context: APIContext): string {
-  return context.request.headers.get('fly-client-ip') ?? context.clientAddress ?? 'inconnu';
+  const forwarded = context.request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  return (
+    context.request.headers.get('fly-client-ip') ??
+    forwarded ??
+    context.clientAddress ??
+    'inconnu'
+  );
 }
 
 export const GET: APIRoute = () => seeOther('/admin/login/');

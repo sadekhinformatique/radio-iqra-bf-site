@@ -1,0 +1,27 @@
+# Blueprint Render pour RADIO IQRA BF (Docker + disque persistant /data)
+# Note : un disque persistant nécessite un plan Starter (512 Mo RAM, pas de mise en veille).
+services:
+  - type: web
+    name: radio-iqra-bf-site
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /robots.txt
+    autoDeploy: true
+    disk:
+      name: iqra-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: DATA_DIR
+        value: /data
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "8080"
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true

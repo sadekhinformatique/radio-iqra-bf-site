@@ -45,7 +45,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (isAdmin && !isAdminPublic) {
     const session = verifySession(context.cookies.get(SESSION_COOKIE)?.value);
     if (!session) {
-      response = context.redirect('/admin/login/');
+      if (pathname === '/admin/actions/media' || pathname === '/admin/actions/media/') {
+        response = new Response(JSON.stringify({ ok: false, error: 'session-expiree' }), {
+          status: 401,
+          headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+        });
+      } else {
+        response = context.redirect('/admin/login/');
+      }
     } else {
       context.locals.session = session;
       response = await next();

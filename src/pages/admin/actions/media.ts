@@ -2,7 +2,15 @@ import type { APIRoute } from 'astro';
 
 import { appendAudit } from '../../../lib/audit';
 import { verifyCsrf } from '../../../lib/auth';
-import { MAX_FILE_BYTES, MAX_IMAGE_BYTES, storeAttachment, storeImage } from '../../../lib/media';
+import {
+  ATTACHMENT_TYPES,
+  isAllowedImageUpload,
+  isHeicImageUpload,
+  MAX_FILE_BYTES,
+  MAX_IMAGE_BYTES,
+  storeAttachment,
+  storeImage,
+} from '../../../lib/media';
 
 export const prerender = false;
 
@@ -13,12 +21,25 @@ function fail(message: string, status = 400): Response {
   });
 }
 
+function isStorageError(error: unknown): boolean {
+  const code = (error as { code?: unknown } | null)?.code;
+  return (
+    code === 'EACCES' ||
+    code === 'EROFS' ||
+    code === 'ENOSPC' ||
+    code === 'ENOENT' ||
+    code === 'EPERM' ||
+    code === 'ENOTDIR'
+  );
+}
+
 /** Envoi d'une image (convertie en WebP) ou d'une pièce jointe depuis l'éditeur. */
 export const POST: APIRoute = async (context) => {
   let form: FormData;
   try {
     form = await context.request.formData();
-  } catch {
+  } catch (error) {
+    console.error('[admin/media] Impossible de lire formData:', error);
     return fail('requete-invalide');
   }
 
@@ -30,12 +51,12 @@ export const POST: APIRoute = async (context) => {
   const upload = form.get('file');
   if (!(upload instanceof File) || upload.size === 0) return fail('fichier-absent');
 
-  const buffer = Buffer.from(await upload.arrayBuffer());
-
   if (kind === 'image') {
     if (upload.size > MAX_IMAGE_BYTES) return fail('image-trop-lourde', 413);
-    if (!/^image\//i.test(upload.type)) return fail('format-image-refuse');
+    if (isHeicImageUpload(upload)) return fail('format-heic-non-supporte', 415);
+    if (!isAllowedImageUpload(upload)) return fail('format-image-refuse');
     try {
+      const buffer = Buffer.from(await upload.arrayBuffer());
       const stored = await storeImage(buffer);
       await appendAudit({ actor: 'admin', action: 'media-image-added', detail: stored.file });
       return new Response(
@@ -49,14 +70,18 @@ export const POST: APIRoute = async (context) => {
         }),
         { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } },
       );
-    } catch {
-      return fail('conversion-impossible', 500);
+    } catch (error) {
+      console.error('[admin/media] Échec envoi image:', error);
+      return fail(isStorageError(error) ? 'stockage-indisponible' : 'conversion-impossible', 500);
     }
   }
 
   if (kind === 'file') {
     if (upload.size > MAX_FILE_BYTES) return fail('fichier-trop-lourd', 413);
+    const extension = upload.name.split('.').pop()?.toLowerCase() ?? '';
+    if (!(extension in ATTACHMENT_TYPES)) return fail('format-fichier-refuse');
     try {
+      const buffer = Buffer.from(await upload.arrayBuffer());
       const stored = await storeAttachment(buffer, upload.name);
       await appendAudit({ actor: 'admin', action: 'media-file-added', detail: stored.file });
       return new Response(
@@ -66,8 +91,12 @@ export const POST: APIRoute = async (context) => {
         }),
         { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } },
       );
-    } catch {
-      return fail('format-fichier-refuse');
+    } catch (error) {
+      if (error instanceof Error && error.message === 'type-refuse') {
+        return fail('format-fichier-refuse');
+      }
+      console.error('[admin/media] Échec envoi fichier:', error);
+      return fail('stockage-indisponible', 500);
     }
   }
 

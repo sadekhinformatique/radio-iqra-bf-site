@@ -40,6 +40,40 @@ export const IMAGE_TYPES: Record<string, string> = {
   avif: 'image/avif',
 };
 
+// Les binaires précompilés sharp/libvips n'incluent pas le décodeur HEVC (.heic/.heif),
+// uniquement AVIF. On refuse donc explicitement HEIC/HEIF.
+const ALLOWED_IMAGE_EXTENSIONS = new Set([
+  'jpg',
+  'jpeg',
+  'png',
+  'webp',
+  'gif',
+  'avif',
+  'bmp',
+  'tif',
+  'tiff',
+]);
+
+const HEIC_EXTENSIONS = new Set(['heic', 'heif']);
+const HEIC_MIMES = new Set(['image/heic', 'image/heif', 'image/heic-sequence', 'image/heif-sequence']);
+
+export function isHeicImageUpload(file: { type: string; name: string }): boolean {
+  const mime = file.type.trim().toLowerCase();
+  if (HEIC_MIMES.has(mime)) return true;
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+  return HEIC_EXTENSIONS.has(extension);
+}
+
+/** Accepte un fichier image même si le navigateur envoie un type MIME vide ou générique. */
+export function isAllowedImageUpload(file: { type: string; name: string }): boolean {
+  if (isHeicImageUpload(file)) return false;
+  const mime = file.type.trim().toLowerCase();
+  if (mime.startsWith('image/')) return true;
+  if (mime !== '' && mime !== 'application/octet-stream') return false;
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+  return ALLOWED_IMAGE_EXTENSIONS.has(extension);
+}
+
 export function getMediaDir(): string {
   return path.join(getDataDir(), 'media');
 }
@@ -65,23 +99,23 @@ export interface StoredImage {
 /**
  * Convertit une image en WebP : version large (1600 px max.) pour la page de l'annonce,
  * version 480 px pour les listes. L'original n'est pas conservé.
+ * Le traitement est séquentiel (une seule lecture de l'original) pour limiter la mémoire.
  */
 export async function storeImage(input: Buffer): Promise<StoredImage> {
   const base = `${Date.now().toString(36)}-${randomUUID().slice(0, 8)}`;
   const file = `${base}.webp`;
   const thumb = `${base}-480.webp`;
 
-  const pipeline = () => sharp(input, { failOn: 'none' }).rotate();
-  const [main, small] = await Promise.all([
-    pipeline()
-      .resize({ width: IMAGE_WIDTH, withoutEnlargement: true })
-      .webp({ quality: 78, effort: 4 })
-      .toBuffer({ resolveWithObject: true }),
-    pipeline()
-      .resize({ width: THUMB_WIDTH, withoutEnlargement: true })
-      .webp({ quality: 72, effort: 4 })
-      .toBuffer({ resolveWithObject: true }),
-  ]);
+  const main = await sharp(input, { failOn: 'none' })
+    .rotate()
+    .resize({ width: IMAGE_WIDTH, withoutEnlargement: true })
+    .webp({ quality: 78, effort: 4 })
+    .toBuffer({ resolveWithObject: true });
+
+  const small = await sharp(main.data, { failOn: 'none' })
+    .resize({ width: THUMB_WIDTH, withoutEnlargement: true })
+    .webp({ quality: 72, effort: 4 })
+    .toBuffer({ resolveWithObject: true });
 
   const directory = getMediaDir();
   await mkdir(directory, { recursive: true });
