@@ -5,7 +5,7 @@ Site public de RADIO IQRA BF / RADIO IQRA TV, construit avec Astro.
 - En ligne : https://radio-iqra-bf-site.fly.dev/
 - Chaîne YouTube : https://www.youtube.com/@RADIOIQRA-TV
 - Langue : français uniquement
-- Pas de page de don
+- Pas de page de donation
 
 ## Contenu
 
@@ -33,8 +33,32 @@ npm run check        # vérification TypeScript/Astro
 npm test             # tests Vitest (auth, contenu)
 npm run build        # build Astro (site statique + serveur admin)
 npm run sync:youtube # met à jour src/data/videos.json
-fly deploy           # déploie sur Fly.io
 ```
+
+## Déploiement sur Render (Blueprint)
+
+Le site est prêt à être déployé via [render.yaml](render.yaml) (Docker, `region: frankfurt`,
+`healthCheckPath: /robots.txt`) :
+
+1. Sur [dashboard.render.com](https://dashboard.render.com/) → **New → Blueprint** → sélectionner le dépôt `sadekhinformatique/radio-iqra-bf-site`.
+2. Le Blueprint lit ce fichier à la racine du dépôt. Il crée un service **Starter** (requis sur Render pour disposer d'un disque persistant et éviter la mise en veille) avec un disque `iqra-data` (1 Go) monté sur `/data`. Le build utilise le `Dockerfile` du dépôt.
+3. Renseigner `ADMIN_PASSWORD` (12 caractères minimum) dans le tableau de bord Render ; `SESSION_SECRET` est généré automatiquement (`generateValue: true`), et `DATA_DIR=/data`, `HOST=0.0.0.0`, `PORT=8080` sont préconfigurés.
+4. Vérifier `/robots.txt` (point de santé) puis `/admin/login/`, et refaire un envoi d'image dans les annonces.
+
+### Variables d'environnement (Render)
+
+- `DATA_DIR=/data` : dossier des annonces, images et pièces jointes, sur le disque persistant `/data`. Il est défini par le Blueprint ; ne pas le changer.
+- `ADMIN_PASSWORD` : mot de passe de l'administration (12 caractères minimum). À saisir dans Render (champ `sync: false`, secret de service).
+- `SESSION_SECRET` : secret de signature des sessions (32 caractères minimum). Le Blueprint le génère automatiquement ; ne pas le supprimer après le premier déploiement, sinon toutes les sessions sont invalides.
+- `HOST=0.0.0.0` et `PORT=8080` : défauts du serveur sur Render.
+
+Le plan gratuit de Render ne propose pas de disque persistant et met le service en veille après 15 minutes : les uploads seraient perdus au redémarrage. Le plan Starter est donc requis.
+
+### Formats d'images et pièces jointes (annonces)
+
+- **Images acceptées** (converties en WebP 1600 px + vignette 480 px, **12 Mo max. par fichier**) : JPG, PNG, WebP, GIF, AVIF, BMP, TIFF.
+- **HEIC / HEIF non pris en charge** : les binaires précompilés `sharp`/`libvips` n'incluent pas le décodeur HEVC. Un fichier `.heic` ou `.heif` est refusé avec le message « format non pris en charge (HEIC/HEIF) : exportez en JPG, PNG ou WebP ». Exportez ces photos en JPG, PNG ou WebP avant l'envoi.
+- **Pièces jointes** (**10 Mo max.**, 3 fichiers par annonce) : PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, ODT/ODS, TXT, MP3/M4A, ZIP.
 
 ## APK Android
 
@@ -56,13 +80,13 @@ Panneau : `https://radio-iqra-bf-site.fly.dev/admin/` (connexion par mot de pass
 - Double authentification TOTP, journal d'audit et export JSON des contenus.
 - Session signée (HMAC), cookie `HttpOnly`/`Secure`/`SameSite=Strict`, jeton CSRF,
   limitation des tentatives de connexion, en-têtes de sécurité (CSP, HSTS, frame-ancestors).
-- Le contenu est stocké dans `DATA_DIR` (`/data` sur Fly.io, volume `iqra_data`), jamais dans le dépôt.
+- Le contenu est stocké dans `DATA_DIR` (`/data` sur Render, disque persistant `iqra-data`), jamais dans le dépôt.
 
-Secrets de production (jamais commités) :
+Variables d'environnement de production (jamais commitées) :
 
-```bash
-fly secrets set ADMIN_PASSWORD=<mot de passe> SESSION_SECRET=<secret aléatoire> -a radio-iqra-bf-site
-```
+- `DATA_DIR=/data` (préconfiguré dans `render.yaml`)
+- `ADMIN_PASSWORD` : mot de passe administrateur (12 caractères minimum, à saisir dans Render)
+- `SESSION_SECRET` : secret aléatoire (32 caractères minimum, généré automatiquement par le Blueprint Render)
 
 En développement, définir ces variables d'environnement et `DATA_DIR` vers un dossier local
 ignoré par Git. Sans ces secrets, l'administration refuse la connexion (aucune valeur par défaut).
