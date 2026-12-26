@@ -14,8 +14,12 @@ import {
 
 export const prerender = false;
 
-function fail(message: string, status = 400): Response {
-  return new Response(JSON.stringify({ ok: false, error: message }), {
+function fail(message: string, status = 400, detail?: unknown): Response {
+  // `detail` ne contient que le message d'erreur technique (admin authentifié uniquement) :
+  // il évite de renvoyer un message générique quand la cause réelle est ailleurs.
+  const payload: { ok: false; error: string; detail?: string } = { ok: false, error: message };
+  if (detail instanceof Error && detail.message) payload.detail = detail.message.slice(0, 300);
+  return new Response(JSON.stringify(payload), {
     status,
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
   });
@@ -40,7 +44,7 @@ export const POST: APIRoute = async (context) => {
     form = await context.request.formData();
   } catch (error) {
     console.error('[admin/media] Impossible de lire formData:', error);
-    return fail('requete-invalide');
+    return fail('requete-invalide', 400, error);
   }
 
   if (!verifyCsrf(context.locals.session ?? null, form.get('csrf'))) {
@@ -72,7 +76,11 @@ export const POST: APIRoute = async (context) => {
       );
     } catch (error) {
       console.error('[admin/media] Échec envoi image:', error);
-      return fail(isStorageError(error) ? 'stockage-indisponible' : 'conversion-impossible', 500);
+      return fail(
+        isStorageError(error) ? 'stockage-indisponible' : 'conversion-impossible',
+        500,
+        error,
+      );
     }
   }
 
@@ -96,7 +104,7 @@ export const POST: APIRoute = async (context) => {
         return fail('format-fichier-refuse');
       }
       console.error('[admin/media] Échec envoi fichier:', error);
-      return fail('stockage-indisponible', 500);
+      return fail('stockage-indisponible', 500, error);
     }
   }
 

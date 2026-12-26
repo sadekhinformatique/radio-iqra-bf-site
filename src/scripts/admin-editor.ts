@@ -123,8 +123,12 @@ function setupForm(form: HTMLFormElement): void {
         throw new Error('session-expiree');
       }
       if (!response.ok) {
-        const apiError = (payload as { error?: string } | null)?.error;
-        if (apiError) throw new Error(apiError);
+        const payloadError = payload as { error?: string; detail?: string } | null;
+        if (payloadError?.error) {
+          const failure = new Error(payloadError.error) as Error & { detail?: string };
+          if (payloadError.detail) failure.detail = payloadError.detail;
+          throw failure;
+        }
         if (response.status === 401 || response.status === 403) throw new Error('csrf');
         if (response.status === 413) {
           throw new Error(kind === 'image' ? 'image-trop-lourde' : 'fichier-trop-lourd');
@@ -142,6 +146,8 @@ function setupForm(form: HTMLFormElement): void {
 
   const errorText = (error: unknown): string => {
     const code = error instanceof Error ? error.message : '';
+    const detail = (error as { detail?: string } | null)?.detail ?? '';
+    const withDetail = (message: string): string => (detail ? `${message} (${detail})` : message);
     if (code === 'image-trop-lourde') return 'Image trop lourde (12 Mo maximum).';
     if (code === 'fichier-trop-lourd') return 'Fichier trop lourd (10 Mo maximum).';
     if (code === 'format-heic-non-supporte') {
@@ -153,16 +159,27 @@ function setupForm(form: HTMLFormElement): void {
       return 'Session expirée ou requête refusée. Rechargez la page.';
     }
     if (code === 'conversion-impossible') {
-      return 'Conversion de l’image impossible sur le serveur. Essayez un JPG ou PNG plus léger.';
+      return withDetail('Conversion de l’image impossible sur le serveur. Essayez un JPG ou PNG plus léger.');
     }
     if (code === 'stockage-indisponible') {
-      return 'Enregistrement impossible : stockage du serveur indisponible.';
+      return withDetail('Enregistrement impossible : stockage du serveur indisponible.');
     }
     if (code === 'fichier-absent') return 'Aucun fichier reçu par le serveur.';
-    if (code === 'requete-invalide') return 'Requête d’envoi invalide. Réessayez.';
+    if (code === 'requete-invalide') return withDetail('Requête d’envoi invalide. Réessayez.');
+    if (code === 'reponse-invalide') {
+      return 'Réponse inattendue du serveur. Rechargez la page puis réessayez.';
+    }
+    if (code === 'type-inconnu') {
+      return 'Type d’envoi inconnu. Rechargez la page puis réessayez.';
+    }
+    if (/^(failed to fetch|networkerror|load failed)/i.test(code)) {
+      return 'Connexion au serveur interrompue. Vérifiez votre réseau puis réessayez.';
+    }
     if (code.startsWith('http-')) {
       return `Envoi impossible (erreur serveur ${code.slice(5)}). Réessayez.`;
     }
+    // Dernier recours : on affiche la cause remontée plutôt qu'un message vide.
+    if (code) return `Envoi impossible (${code}). Réessayez.`;
     return 'Envoi impossible. Vérifiez votre connexion et réessayez.';
   };
 
